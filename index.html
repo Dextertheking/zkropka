@@ -35,7 +35,7 @@ nav a.active{color:var(--red)}
 .ranking-table td:last-child a:hover{color:var(--red)}
 .ranking-empty{padding:20px 0;color:var(--muted)}
 .view-hidden{display:none!important}
-@media(max-width:720px){.ranking-table th,.ranking-table td{padding:9px 8px;height:40px}.ranking-table{font-size:12px}.ranking-table th{font-size:9px}}
+@media(max-width:720px){.review-title-row{grid-template-columns:minmax(0,1fr) 82px;column-gap:18px}.review-title-row .rating{min-width:82px;padding-left:8px}.ranking-table th,.ranking-table td{padding:9px 8px;height:40px}.ranking-table{font-size:12px}.ranking-table th{font-size:9px}}
 .hero{padding:22px 0 24px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,700px) minmax(170px,1fr);gap:44px;align-items:center}.hero-copy{max-width:700px;align-self:center}.hero .intro{max-width:700px!important;text-align:left;line-height:1.5}
 .kicker{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin:0 0 20px}
 h1{font:700 clamp(42px,7vw,78px)/.98 "Courier New",Courier,monospace;letter-spacing:-.075em;max-width:850px;margin:0}
@@ -52,7 +52,7 @@ h1{font:700 clamp(42px,7vw,78px)/.98 "Courier New",Courier,monospace;letter-spac
 .add-btn:hover{background:#bd211d}
 .count{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:0}
 .hero-stats{justify-self:end;display:grid;gap:16px;min-width:150px;padding-left:22px;border-left:1px solid var(--line)}.hero-stat strong{display:block;font:900 27px/1 "Courier New",monospace;letter-spacing:-.06em}.hero-stat span{display:block;margin-top:5px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px}
-.review-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.review-title-row h2{margin:0;min-width:0}.review-title-row .rating{flex:0 0 auto;font-size:17px;white-space:nowrap}.review-title-row .rating strong{font-size:27px;color:var(--red)}\n.review{border-top:1px solid var(--line);padding:27px 0 32px;min-width:0}.review-layout{display:flex;gap:18px;align-items:flex-start}.review-cover{width:112px;max-height:168px;object-fit:cover;flex:0 0 112px;border-radius:2px;background:var(--soft)}.review-content{min-width:0;flex:1}
+.review-title-row{display:grid;grid-template-columns:minmax(0,1fr) 104px;align-items:start;column-gap:30px}.review-title-row h2{margin:0;min-width:0}.review-title-row .rating{justify-self:end;min-width:104px;text-align:right;font-size:17px;white-space:nowrap;padding-left:14px}.review-title-row .rating strong{font-size:27px;color:var(--red)}\n.review{border-top:1px solid var(--line);padding:27px 0 32px;min-width:0}.review-layout{display:flex;gap:18px;align-items:flex-start}.review-cover{width:112px;max-height:168px;object-fit:cover;flex:0 0 112px;border-radius:2px;background:var(--soft)}.review-content{min-width:0;flex:1}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
 .category{font-family:"Courier New",Courier,monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:900;color:var(--red)}
 .date{font-family:"Courier New",Courier,monospace;font-size:11px;color:var(--muted)}
@@ -134,7 +134,7 @@ footer strong span{color:var(--red)}
         <button class="pill" data-category="Seriale">Seriale</button>
         <button class="pill" data-category="Książki">Książki</button>
       </div>
-      <p class="count" id="count">RECENZJE</p>
+      <p class="count" id="count">4 RECENZJI</p>
       <div class="controls">
         <input id="search" class="search" type="search" placeholder="Szukaj…" aria-label="Szukaj recenzji">
         <button class="add-btn" id="openAdd">ZALOGUJ</button><button class="pill" id="logoutBtn" style="display:none">WYLOGUJ</button>
@@ -265,17 +265,21 @@ async function loadReviews(){
   const {data,error}=await supabaseClient.from("reviews").select("*").eq("show_on_home",true).order("created_at",{ascending:false});
   if(error){$("reviews").innerHTML='<p class="empty">Nie udało się pobrać recenzji. Sprawdź konfigurację Supabase i polityki dostępu.</p>';console.error(error);return}
   reviews=data||[];
-  const ratedReviews=reviews.map(r=>Number(r.rating)).filter(v=>Number.isFinite(v)&&v>0);
-  $("statAverage").textContent=ratedReviews.length?(ratedReviews.reduce((sum,v)=>sum+v,0)/ratedReviews.length).toFixed(1).replace(".",","):"—";
-$("statReviews").textContent=reviews.length;render();
+  $("statReviews").textContent=reviews.length;
+  render();
 }
 async function loadRankingCount(){
   if(!configured)return;
-  const {count,error}=await supabaseClient.from("rankings")
-    .select("id",{count:"exact",head:true})
-    .or("review_text.is.null,review_text.eq.");
-  if(error){console.error("Błąd pobierania liczby pozycji:",error);return}
+  const filter="review_text.is.null,review_text.eq.";
+  const [{count,error:countError},{data,error:ratingError}]=await Promise.all([
+    supabaseClient.from("rankings").select("id",{count:"exact",head:true}).or(filter),
+    supabaseClient.from("rankings").select("rating").or(filter)
+  ]);
+  if(countError){console.error("Błąd pobierania liczby pozycji:",countError);return}
   $("statRankings").textContent=Number(count||0).toLocaleString("pl-PL");
+  if(ratingError){console.error("Błąd pobierania ocen rankingu:",ratingError);return}
+  const values=(data||[]).map(row=>Number(row.rating)).filter(value=>Number.isFinite(value)&&value>0);
+  $("statAverage").textContent=values.length?(values.reduce((sum,value)=>sum+value,0)/values.length).toFixed(1).replace(".",","):"—";
 }
 async function loadRankings(){
   if(!configured){$("rankingContent").innerHTML='<p class="ranking-empty">Brak konfiguracji Supabase.</p>';return}
@@ -322,8 +326,9 @@ function setRankingCategory(value){
 function render(){
  let q=$("search").value.trim().toLowerCase();
  let list=reviews.filter(r=>(category==="Wszystkie"||r.category===category)&&(`${r.title} ${r.creator||""} ${plainText(r.review_text)}`).toLowerCase().includes(q));
- list.sort((a,b)=>sort==="highest"?b.rating-a.rating:sort==="lowest"?a.rating-b.rating:new Date(b.created_at)-new Date(a.created_at));
  $("count").textContent=`${list.length} ${list.length===1?"RECENZJA":"RECENZJI"}`;
+ list.sort((a,b)=>sort==="highest"?b.rating-a.rating:sort==="lowest"?a.rating-b.rating:new Date(b.created_at)-new Date(a.created_at));
+
  $("reviews").innerHTML=list.length?list.map(r=>`<article class="review"><div class="review-layout">
  ${r.image_url?`<img class="review-cover" src="${esc(r.image_url)}" alt="Okładka: ${esc(r.title)}" loading="lazy">`:""}
  <div class="review-content">
