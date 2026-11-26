@@ -109,6 +109,23 @@ footer strong span{color:var(--red)}
 .delete{border:0;background:none;color:var(--red);font-size:11px;font-weight:800;cursor:pointer}#loginMessage{max-width:260px}
 @media(max-width:720px){.hero{grid-template-columns:1fr;gap:18px;padding:22px 0}.hero-stats{justify-self:stretch;display:flex;gap:28px;padding:14px 0 0;border-left:0;border-top:1px solid var(--line)}.hero-stat strong{font-size:22px}.wrap{width:min(100% - 32px,560px)}.top{min-height:0;padding:18px 0;align-items:flex-start;flex-wrap:wrap}.header-tagline{padding-left:14px;font-size:9px}nav{gap:17px;flex-wrap:wrap;justify-content:flex-start;width:100%}.hero{padding:22px 0;grid-template-columns:1fr;gap:18px}.grid{grid-template-columns:1fr}.review-cover{width:88px;flex-basis:88px;max-height:132px}.review-layout{gap:14px}.toolbar{padding-top:18px}.controls{width:100%;margin-left:0}.sorts{width:100%}.search{flex:1;min-width:0}.review h2{font-size:27px}footer{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.dialog{padding:22px}}
 [data-netlify-badge],#netlify-badge,.netlify-badge,iframe[src*="netlify.com/badge"]{display:none!important;pointer-events:none!important}\n</style>
+<link rel="preconnect" href="https://pzolqenpqftidpeglhyf.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script>
+// Begin fetching homepage reviews while the browser is still parsing the page.
+// This runs independently of the Supabase JavaScript SDK download below.
+(() => {
+  const url = "https://pzolqenpqftidpeglhyf.supabase.co/rest/v1/reviews?select=id,title,creator,category,rating,link,review_text,image_url,created_at&show_on_home=eq.true&order=created_at.desc";
+  const key = "sb_publishable_dI54lS-FBLEK671KvndpwA_ZKoW7uNz";
+  window.__zkropkaEarlyReviews = fetch(url, {
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+    cache: "no-store"
+  }).then(async response => {
+    if (!response.ok) throw new Error(`Reviews request failed: ${response.status}`);
+    return { data: await response.json(), error: null };
+  }).catch(error => ({ data: null, error }));
+})();
+</script>
 </head>
 <body>
 <header>
@@ -281,7 +298,18 @@ async function loadReviews(){
     return;
   }
   if(!reviews.length)$("reviews").innerHTML='<p class="empty">Ładowanie recenzji…</p>';
-  const {data,error}=await supabaseClient.from("reviews").select("id,title,creator,category,rating,link,review_text,image_url,created_at").eq("show_on_home",true).order("created_at",{ascending:false});
+  // Use the REST request started in <head>; fall back to the SDK if it failed.
+  let earlyResult=null;
+  if(window.__zkropkaEarlyReviews){
+    const pending=window.__zkropkaEarlyReviews;
+    window.__zkropkaEarlyReviews=null;
+    earlyResult=await pending;
+  }
+  let data=earlyResult?.data, error=earlyResult?.error;
+  if(error || !Array.isArray(data)){
+    const result=await supabaseClient.from("reviews").select("id,title,creator,category,rating,link,review_text,image_url,created_at").eq("show_on_home",true).order("created_at",{ascending:false});
+    data=result.data;error=result.error;
+  }
   if(error){
     if(!reviews.length)$("reviews").innerHTML='<p class="empty">Nie udało się pobrać recenzji. Sprawdź konfigurację Supabase i polityki dostępu.</p>';
     console.error(error);return;
