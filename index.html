@@ -100,9 +100,7 @@ footer strong span{color:var(--red)}
     <a class="logo" href="#" aria-label="Z KROPKĄ, strona główna">Z KROPKĄ<span>.</span></a><div class="header-tagline">Poniżej <b>100 słów.</b> Ani jednego więcej.</div>
     <nav aria-label="Główna nawigacja">
       <a href="#recenzje" data-view="reviews" class="active">RECENZJE</a>
-      <a href="#rankingi" data-view="Filmy">FILMY</a>
-      <a href="#rankingi" data-view="Seriale">SERIALE</a>
-      <a href="#rankingi" data-view="Książki">KSIĄŻKI</a>
+      <a href="#rankingi" data-view="ranking">RANKING</a>
       <a href="#omnie">O MNIE</a>
     </nav>
   </div>
@@ -141,9 +139,14 @@ Stronę zbudował mój kolega GPT. Wszystko, co przeczytasz poniżej, to już mo
   </section>
   <section id="rankingi" class="content-view view-hidden">
     <div class="toolbar">
-      <p class="count" id="rankingTitle">RANKING FILMÓW</p>
+      <div class="filters" aria-label="Kategorie rankingu">
+        <button class="pill active" data-ranking-category="Filmy">Filmy</button>
+        <button class="pill" data-ranking-category="Seriale">Seriale</button>
+        <button class="pill" data-ranking-category="Książki">Książki</button>
+      </div>
       <input id="rankingSearch" class="search" type="search" placeholder="Szukaj tytułu lub twórcy…" aria-label="Szukaj w rankingu">
     </div>
+    <p class="count" id="rankingTitle">RANKING FILMY</p>
     <div id="rankingContent"></div>
   </section>
   <section id="omnie" class="about">
@@ -259,13 +262,16 @@ async function loadReviews(){
   reviews=data||[];render();
 }
 async function loadRankings(){
-  const {data,error}=await supabaseClient.from("rankings").select("id,title,creator,category,rating,link,review_text").or("review_text.is.null,review_text.eq.").order("rating",{ascending:false});
-  if(error){$("rankingContent").innerHTML='<p class="ranking-empty">Nie udało się pobrać rankingu. Sprawdź uprawnienia tabeli rankings.</p>';console.error(error);return}
-  rankings=data||[];renderRankings();
+  if(!configured){$("rankingContent").innerHTML='<p class="ranking-empty">Brak konfiguracji Supabase.</p>';return}
+  const {data,error}=await supabaseClient.from("rankings").select("id,title,creator,category,rating,link,review_text").order("rating",{ascending:false});
+  if(error){$("rankingContent").innerHTML='<p class="ranking-empty">Nie udało się pobrać rankingu. Sprawdź uprawnienia odczytu tabeli rankings.</p>';console.error("Błąd pobierania rankingu:",error);return}
+  rankings=(data||[]).filter(r=>!String(r.review_text||"").trim());
+  renderRankings();
 }
 function renderRankings(){
   const q=$("rankingSearch").value.trim().toLowerCase();
-  const list=rankings.filter(r=>r.category===rankingCategory&&(`${r.title} ${r.creator||""}`).toLowerCase().includes(q));
+  const norm=s=>String(s||"").trim().toLocaleLowerCase("pl-PL");
+  const list=rankings.filter(r=>norm(r.category)===norm(rankingCategory)&&(`${r.title||""} ${r.creator||""}`).toLowerCase().includes(q));
   $("rankingTitle").textContent=`RANKING ${rankingCategory.toUpperCase()} · ${list.length}`;
   if(!list.length){$("rankingContent").innerHTML='<p class="ranking-empty">Brak pozycji w tej kategorii.</p>';return}
   const source=rankingCategory==="Książki"?"LUBIMY CZYTAĆ":"FILMWEB";
@@ -277,7 +283,12 @@ function setView(view){
   $("recenzje").classList.toggle("view-hidden",!isReviews);
   $("rankingi").classList.toggle("view-hidden",isReviews);
   document.querySelectorAll("nav [data-view]").forEach(a=>a.classList.toggle("active",a.dataset.view===view));
-  if(!isReviews){rankingCategory=view;renderRankings();}
+  if(!isReviews)renderRankings();
+}
+function setRankingCategory(value){
+  rankingCategory=value;
+  document.querySelectorAll("[data-ranking-category]").forEach(b=>b.classList.toggle("active",b.dataset.rankingCategory===value));
+  renderRankings();
 }
 function render(){
  let q=$("search").value.trim().toLowerCase();
@@ -317,6 +328,7 @@ function render(){
 function setCategory(c){category=c;document.querySelectorAll("[data-category]").forEach(b=>b.classList.toggle("active",b.dataset.category===c));render()}
 document.querySelectorAll("[data-category]").forEach(b=>b.addEventListener("click",()=>setCategory(b.dataset.category)));
 document.querySelectorAll("nav [data-view]").forEach(a=>a.addEventListener("click",()=>setView(a.dataset.view)));
+document.querySelectorAll("[data-ranking-category]").forEach(b=>b.addEventListener("click",()=>setRankingCategory(b.dataset.rankingCategory)));
 $("rankingSearch").addEventListener("input",renderRankings);
 document.querySelectorAll("[data-sort]").forEach(b=>b.addEventListener("click",()=>{sort=b.dataset.sort;document.querySelectorAll("[data-sort]").forEach(x=>x.classList.toggle("active",x===b));render()}));
 $("search").addEventListener("input",render);
