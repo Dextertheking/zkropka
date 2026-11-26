@@ -36,7 +36,7 @@ nav a.active{color:var(--red)}
 .ranking-empty{padding:20px 0;color:var(--muted)}
 .view-hidden{display:none!important}
 @media(max-width:720px){.ranking-table th,.ranking-table td{padding:9px 8px;height:40px}.ranking-table{font-size:12px}.ranking-table th{font-size:9px}}
-.hero{padding:22px 0 24px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,700px) minmax(170px,1fr);gap:44px;align-items:center}.hero-copy{max-width:700px}.hero .intro{max-width:700px!important;text-align:left;line-height:1.5}
+.hero{padding:22px 0 24px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,700px) minmax(170px,1fr);gap:44px;align-items:center}.hero-copy{max-width:700px;align-self:center}.hero .intro{max-width:700px!important;text-align:left;line-height:1.5}
 .kicker{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin:0 0 20px}
 h1{font:700 clamp(42px,7vw,78px)/.98 "Courier New",Courier,monospace;letter-spacing:-.075em;max-width:850px;margin:0}
 .tagline{font-size:14px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin:28px 0 0}
@@ -52,7 +52,7 @@ h1{font:700 clamp(42px,7vw,78px)/.98 "Courier New",Courier,monospace;letter-spac
 .add-btn:hover{background:#bd211d}
 .count{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:0}
 .hero-stats{justify-self:end;display:grid;gap:16px;min-width:150px;padding-left:22px;border-left:1px solid var(--line)}.hero-stat strong{display:block;font:900 27px/1 "Courier New",monospace;letter-spacing:-.06em}.hero-stat span{display:block;margin-top:5px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px}
-.review{border-top:1px solid var(--line);padding:27px 0 32px;min-width:0}.review-layout{display:flex;gap:18px;align-items:flex-start}.review-cover{width:112px;max-height:168px;object-fit:cover;flex:0 0 112px;border-radius:2px;background:var(--soft)}.review-content{min-width:0;flex:1}
+.review-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.review-title-row h2{margin:0;min-width:0}.review-title-row .rating{flex:0 0 auto;font-size:17px;white-space:nowrap}.review-title-row .rating strong{font-size:27px;color:var(--red)}\n.review{border-top:1px solid var(--line);padding:27px 0 32px;min-width:0}.review-layout{display:flex;gap:18px;align-items:flex-start}.review-cover{width:112px;max-height:168px;object-fit:cover;flex:0 0 112px;border-radius:2px;background:var(--soft)}.review-content{min-width:0;flex:1}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
 .category{font-family:"Courier New",Courier,monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:900;color:var(--red)}
 .date{font-family:"Courier New",Courier,monospace;font-size:11px;color:var(--muted)}
@@ -123,7 +123,7 @@ footer strong span{color:var(--red)}
     </div>
     <aside class="hero-stats" aria-label="Statystyki strony">
       <div class="hero-stat"><strong id="statRankings">—</strong><span>pozycji w rankingu</span></div>
-      <div class="hero-stat"><strong id="statReviews">—</strong><span>recenzji</span></div>
+      <div class="hero-stat"><strong id="statAverage">—</strong><span>średnia ocen</span></div>
     </aside>
   </section>
   <section id="recenzje" class="content-view">
@@ -219,7 +219,7 @@ const SUPABASE_URL = "https://pzolqenpqftidpeglhyf.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_dI54lS-FBLEK671KvndpwA_ZKoW7uNz";
 const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("WSTAW_") && !SUPABASE_ANON_KEY.includes("WSTAW_");
 const supabaseClient = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-let reviews = [], rankings = [], activeView = "reviews", rankingCategory = "Filmy", category = "Wszystkie", sort = "newest", currentUser = null, editingReviewId = null;
+let reviews = [], rankings = [], rankingsLoaded = false, rankingsLoading = false, activeView = "reviews", rankingCategory = "Filmy", category = "Wszystkie", sort = "newest", currentUser = null, editingReviewId = null;
 const $ = id => document.getElementById(id);
 const wordTotal = s => (String(s||"").trim().match(/\S+/g) || []).length;
 function editorText(){return $("reviewText").innerText.replace(/\u00a0/g," ").trim()}
@@ -264,13 +264,36 @@ async function loadReviews(){
   }
   const {data,error}=await supabaseClient.from("reviews").select("*").eq("show_on_home",true).order("created_at",{ascending:false});
   if(error){$("reviews").innerHTML='<p class="empty">Nie udało się pobrać recenzji. Sprawdź konfigurację Supabase i polityki dostępu.</p>';console.error(error);return}
-  reviews=data||[];$("statReviews").textContent=reviews.length;render();
+  reviews=data||[];
+  const ratedReviews=reviews.map(r=>Number(r.rating)).filter(v=>Number.isFinite(v)&&v>0);
+  $("statAverage").textContent=ratedReviews.length?(ratedReviews.reduce((sum,v)=>sum+v,0)/ratedReviews.length).toFixed(1).replace(".",","):"—";
+$("statReviews").textContent=reviews.length;render();
+}
+async function loadRankingCount(){
+  if(!configured)return;
+  const {count,error}=await supabaseClient.from("rankings")
+    .select("id",{count:"exact",head:true})
+    .or("review_text.is.null,review_text.eq.");
+  if(error){console.error("Błąd pobierania liczby pozycji:",error);return}
+  $("statRankings").textContent=Number(count||0).toLocaleString("pl-PL");
 }
 async function loadRankings(){
   if(!configured){$("rankingContent").innerHTML='<p class="ranking-empty">Brak konfiguracji Supabase.</p>';return}
-  const {data,error}=await supabaseClient.from("rankings").select("id,title,creator,category,rating,link,review_text").order("rating",{ascending:false});
-  if(error){$("rankingContent").innerHTML='<p class="ranking-empty">Nie udało się pobrać rankingu. Sprawdź uprawnienia odczytu tabeli rankings.</p>';console.error("Błąd pobierania rankingu:",error);return}
-  rankings=(data||[]).filter(r=>!String(r.review_text||"").trim());
+  if(rankingsLoaded||rankingsLoading)return;
+  rankingsLoading=true;
+  $("rankingContent").innerHTML='<p class="ranking-empty">Ładowanie rankingu…</p>';
+  const {data,error}=await supabaseClient.from("rankings")
+    .select("id,title,creator,category,rating,link,review_text")
+    .or("review_text.is.null,review_text.eq.")
+    .order("rating",{ascending:false});
+  rankingsLoading=false;
+  if(error){
+    $("rankingContent").innerHTML='<p class="ranking-empty">Nie udało się pobrać rankingu. Spróbuj ponownie.</p>';
+    console.error("Błąd pobierania rankingu:",error);
+    return;
+  }
+  rankings=data||[];
+  rankingsLoaded=true;
   $("statRankings").textContent=rankings.length.toLocaleString("pl-PL");
   renderRankings();
 }
@@ -289,7 +312,7 @@ function setView(view){
   $("recenzje").classList.toggle("view-hidden",!isReviews);
   $("rankingi").classList.toggle("view-hidden",isReviews);
   document.querySelectorAll("nav [data-view]").forEach(a=>a.classList.toggle("active",a.dataset.view===view));
-  if(!isReviews)renderRankings();
+  if(!isReviews){if(!rankingsLoaded)loadRankings();else renderRankings();}
 }
 function setRankingCategory(value){
   rankingCategory=value;
@@ -305,8 +328,8 @@ function render(){
  ${r.image_url?`<img class="review-cover" src="${esc(r.image_url)}" alt="Okładka: ${esc(r.title)}" loading="lazy">`:""}
  <div class="review-content">
  <div class="meta"><span class="category">${esc(r.category)}</span><span class="date">${formatDate(r.created_at)}</span></div>
- <h2>${esc(r.title)}</h2><p class="creator">${esc(r.creator||"")}</p><div class="body">${cleanRichHTML(r.review_text)}</div>
- <div class="foot"><span class="rating"><strong>${Number.isInteger(Number(r.rating))?Number(r.rating):Math.floor(Number(r.rating))+'<small>+</small>'}</strong> / 10</span><span style="display:flex;gap:14px;align-items:center">${r.link?`<a class="text-link" href="${esc(r.link)}" target="_blank" rel="noopener noreferrer">${r.category==="Książki"?"LUBIMY CZYTAĆ":"FILMWEB"} ↗</a>`:""}${currentUser?`<button class="delete" style="color:var(--ink)" data-edit="${esc(r.id)}">EDYTUJ</button><button class="delete" data-delete="${esc(r.id)}">USUŃ</button>`:""}</span></div>
+ <div class="review-title-row"><h2>${esc(r.title)}</h2><span class="rating"><strong>${Number.isInteger(Number(r.rating))?Number(r.rating):Math.floor(Number(r.rating))+'<small>+</small>'}</strong> / 10</span></div><p class="creator">${esc(r.creator||"")}</p><div class="body">${cleanRichHTML(r.review_text)}</div>
+ <div class="foot"><span style="display:flex;gap:14px;align-items:center">${r.link?`<a class="text-link" href="${esc(r.link)}" target="_blank" rel="noopener noreferrer">${r.category==="Książki"?"LUBIMY CZYTAĆ":"FILMWEB"} ↗</a>`:""}${currentUser?`<button class="delete" style="color:var(--ink)" data-edit="${esc(r.id)}">EDYTUJ</button><button class="delete" data-delete="${esc(r.id)}">USUŃ</button>`:""}</span></div>
  </div></div>
  </article>`).join(""):`<p class="empty">Na razie nie ma tu recenzji. Wróć wkrótce.</p>`;
  document.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>{
@@ -401,7 +424,11 @@ $("reviewForm").addEventListener("submit",async e=>{
 });
 $("year").textContent=new Date().getFullYear();
 if(configured){
-  supabaseClient.auth.getSession().then(async({data})=>{currentUser=data.session?.user||null;updateAdminUI();await loadReviews();await loadRankings()});
+  supabaseClient.auth.getSession().then(async({data})=>{
+    currentUser=data.session?.user||null;
+    updateAdminUI();
+    await Promise.all([loadReviews(),loadRankingCount()]);
+  });
   supabaseClient.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateAdminUI();render()});
 }else{
   updateAdminUI();
