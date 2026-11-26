@@ -23,8 +23,19 @@ nav{display:flex;gap:25px;align-items:center}
 nav a{font-size:13px;font-weight:700;text-decoration:none;letter-spacing:.04em}
 nav a:hover,.text-link:hover{color:var(--red)}
 nav a.active{color:var(--red)}
-.ranking-table{width:100%;border-collapse:collapse;border-top:1px solid var(--line);font-size:13px}.ranking-table th,.ranking-table td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--line)}.ranking-table th{font:700 10px "Courier New",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.ranking-table td:first-child{font-weight:700}.ranking-rating{font:900 16px "Courier New",monospace}.ranking-empty{padding:24px 0;color:var(--muted)}.view-hidden{display:none!important}
-@media(max-width:720px){.ranking-table th,.ranking-table td{padding:11px 7px}.ranking-table{font-size:12px}.ranking-table th:nth-child(2),.ranking-table td:nth-child(2){max-width:120px;overflow-wrap:anywhere}}
+#rankingContent{width:100%;min-width:0}
+.ranking-table-wrap{width:100%;overflow-x:auto;border-top:1px solid var(--line)}
+.ranking-table{width:100%;min-width:620px;table-layout:fixed;border-collapse:collapse;font-size:13px}
+.ranking-table th,.ranking-table td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);height:43px;vertical-align:middle}
+.ranking-table th{font:700 10px "Courier New",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.ranking-table td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ranking-table td:first-child{font-weight:700}
+.ranking-table .ranking-rating{font:900 15px "Courier New",monospace}
+.ranking-table td:last-child a{font-size:10px;font-weight:900;letter-spacing:.06em;text-decoration:none;border-bottom:1px solid var(--red);padding-bottom:3px;white-space:nowrap}
+.ranking-table td:last-child a:hover{color:var(--red)}
+.ranking-empty{padding:20px 0;color:var(--muted)}
+.view-hidden{display:none!important}
+@media(max-width:720px){.ranking-table th,.ranking-table td{padding:9px 8px;height:40px}.ranking-table{font-size:12px}.ranking-table th{font-size:9px}}
 .hero{padding:34px 0 32px;border-bottom:1px solid var(--line);display:block}.hero-copy{max-width:900px}.hero .intro{max-width:900px!important;text-align:left;line-height:1.55}
 .kicker{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin:0 0 20px}
 h1{font:700 clamp(42px,7vw,78px)/.98 "Courier New",Courier,monospace;letter-spacing:-.075em;max-width:850px;margin:0}
@@ -275,7 +286,7 @@ function renderRankings(){
   $("rankingTitle").textContent=`RANKING ${rankingCategory.toUpperCase()} · ${list.length}`;
   if(!list.length){$("rankingContent").innerHTML='<p class="ranking-empty">Brak pozycji w tej kategorii.</p>';return}
   const source=rankingCategory==="Książki"?"LUBIMY CZYTAĆ":"FILMWEB";
-  $("rankingContent").innerHTML=`<table class="ranking-table"><thead><tr><th>Tytuł</th><th>Twórca</th><th>Ocena</th><th>Źródło</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.title)}</td><td>${esc(r.creator||"—")}</td><td class="ranking-rating">${r.rating==null?"—":Number(r.rating).toFixed(1)}</td><td>${r.link?`<a class="text-link" href="${esc(r.link)}" target="_blank" rel="noopener noreferrer">${source} ↗</a>`:"—"}</td></tr>`).join("")}</tbody></table>`;
+  $("rankingContent").innerHTML=`<div class="ranking-table-wrap"><table class="ranking-table"><colgroup><col style="width:44%"><col style="width:28%"><col style="width:12%"><col style="width:16%"></colgroup><thead><tr><th>Tytuł</th><th>Twórca</th><th>Ocena</th><th>Źródło</th></tr></thead><tbody>${list.map(r=>`<tr><td title="${esc(r.title)}">${esc(r.title)}</td><td title="${esc(r.creator||"—")}">${esc(r.creator||"—")}</td><td class="ranking-rating">${r.rating==null?"—":Number(r.rating).toFixed(1)}</td><td>${r.link?`<a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer">${source} ↗</a>`:"—"}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function setView(view){
   activeView=view;
