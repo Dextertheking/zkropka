@@ -261,17 +261,34 @@ function updateAdminUI(){
   $("openAdd").dataset.mode = currentUser ? "add" : "login";
   $("logoutBtn").style.display = currentUser ? "inline-block" : "none";
 }
+const REVIEWS_CACHE_KEY = "zkropka_home_reviews_v1";
+function readReviewsCache(){
+  try{
+    const cached=localStorage.getItem(REVIEWS_CACHE_KEY);
+    if(!cached)return false;
+    const parsed=JSON.parse(cached);
+    if(!Array.isArray(parsed))return false;
+    reviews=parsed;
+    $("statReviews").textContent=reviews.length;
+    render();
+    return true;
+  }catch(error){console.warn("Nie udało się odczytać lokalnej kopii recenzji:",error);return false}
+}
 async function loadReviews(){
-  $("reviews").innerHTML='<p class="empty">Ładowanie recenzji…</p>';
   if(!configured){
-    $("reviews").innerHTML='<p class="empty">Strona czeka na konfigurację Supabase. Uzupełnij adres projektu i klucz anon w pliku index.html.</p>';
-    $("count").textContent="0 RECENZJI";
+    if(!reviews.length)$("reviews").innerHTML='<p class="empty">Strona czeka na konfigurację Supabase. Uzupełnij adres projektu i klucz anon w pliku index.html.</p>';
+    $("count").textContent=`${reviews.length} RECENZJI`;
     return;
   }
+  if(!reviews.length)$("reviews").innerHTML='<p class="empty">Ładowanie recenzji…</p>';
   const {data,error}=await supabaseClient.from("reviews").select("id,title,creator,category,rating,link,review_text,image_url,created_at").eq("show_on_home",true).order("created_at",{ascending:false});
-  if(error){$("reviews").innerHTML='<p class="empty">Nie udało się pobrać recenzji. Sprawdź konfigurację Supabase i polityki dostępu.</p>';console.error(error);return}
+  if(error){
+    if(!reviews.length)$("reviews").innerHTML='<p class="empty">Nie udało się pobrać recenzji. Sprawdź konfigurację Supabase i polityki dostępu.</p>';
+    console.error(error);return;
+  }
   reviews=data||[];
   $("statReviews").textContent=reviews.length;
+  try{localStorage.setItem(REVIEWS_CACHE_KEY,JSON.stringify(reviews))}catch(error){console.warn("Nie udało się zapisać lokalnej kopii recenzji:",error)}
   render();
 }
 async function loadRankingCount(){
@@ -435,6 +452,7 @@ $("reviewForm").addEventListener("submit",async e=>{
 });
 $("year").textContent=new Date().getFullYear();
 if(configured){
+  readReviewsCache();
   loadReviews();
   loadRankingCount();
   supabaseClient.auth.getSession().then(({data})=>{
