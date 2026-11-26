@@ -135,11 +135,6 @@ footer strong span{color:var(--red)}
         <button class="pill" data-category="Książki">Książki</button>
       </div>
       <p class="count" id="count">RECENZJE</p>
-      <div class="sorts" aria-label="Sortowanie">
-        <button class="pill active" data-sort="newest">Najnowsze</button>
-        <button class="pill" data-sort="highest">Najwyżej ocenione</button>
-        <button class="pill" data-sort="lowest">Najniżej ocenione</button>
-      </div>
       <div class="controls">
         <input id="search" class="search" type="search" placeholder="Szukaj…" aria-label="Szukaj recenzji">
         <button class="add-btn" id="openAdd">ZALOGUJ</button><button class="pill" id="logoutBtn" style="display:none">WYLOGUJ</button>
@@ -276,6 +271,7 @@ async function loadRankings(){
   const {data,error}=await supabaseClient.from("rankings").select("id,title,creator,category,rating,link,review_text").order("rating",{ascending:false});
   if(error){$("rankingContent").innerHTML='<p class="ranking-empty">Nie udało się pobrać rankingu. Sprawdź uprawnienia odczytu tabeli rankings.</p>';console.error("Błąd pobierania rankingu:",error);return}
   rankings=(data||[]).filter(r=>!String(r.review_text||"").trim());
+  $("statRankings").textContent=rankings.length.toLocaleString("pl-PL");
   renderRankings();
 }
 function renderRankings(){
@@ -340,7 +336,6 @@ document.querySelectorAll("[data-category]").forEach(b=>b.addEventListener("clic
 document.querySelectorAll("nav [data-view]").forEach(a=>a.addEventListener("click",()=>setView(a.dataset.view)));
 document.querySelectorAll("[data-ranking-category]").forEach(b=>b.addEventListener("click",()=>setRankingCategory(b.dataset.rankingCategory)));
 $("rankingSearch").addEventListener("input",renderRankings);
-document.querySelectorAll("[data-sort]").forEach(b=>b.addEventListener("click",()=>{sort=b.dataset.sort;document.querySelectorAll("[data-sort]").forEach(x=>x.classList.toggle("active",x===b));render()}));
 $("search").addEventListener("input",render);
 function openDialog(id){$(id).classList.add("open")}
 function closeDialog(id){$(id).classList.remove("open")}
