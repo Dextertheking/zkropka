@@ -233,14 +233,28 @@ footer strong span{color:var(--red)}
     <div class="form-actions"><span class="hint">Recenzja zostanie opublikowana na stronie.</span><button class="submit" id="saveBtn" type="submit">OPUBLIKUJ</button></div>
   </form>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // WSTAW TU dane projektu Supabase. Klucz anon/publishable jest przeznaczony do użycia w przeglądarce.
 // NIGDY nie wklejaj tutaj klucza service_role.
 const SUPABASE_URL = "https://pzolqenpqftidpeglhyf.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_dI54lS-FBLEK671KvndpwA_ZKoW7uNz";
 const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("WSTAW_") && !SUPABASE_ANON_KEY.includes("WSTAW_");
-const supabaseClient = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+let supabaseClient = null;
+let supabaseReadyPromise = null;
+function ensureSupabase(){
+  if(!configured)return Promise.resolve(null);
+  if(supabaseClient)return Promise.resolve(supabaseClient);
+  if(!supabaseReadyPromise){
+    supabaseReadyPromise=new Promise((resolve,reject)=>{
+      const script=document.createElement("script");
+      script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+      script.onload=()=>{try{supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);resolve(supabaseClient)}catch(error){reject(error)}};
+      script.onerror=()=>reject(new Error("Nie udało się załadować biblioteki Supabase"));
+      document.head.appendChild(script);
+    });
+  }
+  return supabaseReadyPromise;
+}
 let reviews = [], rankings = [], rankingsLoaded = false, rankingsLoading = false, activeView = "reviews", rankingCategory = "Filmy", category = "Wszystkie", sort = "newest", currentUser = null, editingReviewId = null;
 const $ = id => document.getElementById(id);
 const wordTotal = s => (String(s||"").trim().match(/\S+/g) || []).length;
@@ -307,8 +321,11 @@ async function loadReviews(){
   }
   let data=earlyResult?.data, error=earlyResult?.error;
   if(error || !Array.isArray(data)){
-    const result=await supabaseClient.from("reviews").select("id,title,creator,category,rating,link,review_text,image_url,created_at").eq("show_on_home",true).order("created_at",{ascending:false});
-    data=result.data;error=result.error;
+    try{
+      await ensureSupabase();
+      const result=await supabaseClient.from("reviews").select("id,title,creator,category,rating,link,review_text,image_url,created_at").eq("show_on_home",true).order("created_at",{ascending:false});
+      data=result.data;error=result.error;
+    }catch(loadError){error=loadError}
   }
   if(error){
     if(!reviews.length)$("reviews").innerHTML='<p class="empty">Nie udało się pobrać recenzji. Sprawdź konfigurację Supabase i polityki dostępu.</p>';
@@ -321,6 +338,7 @@ async function loadReviews(){
 }
 async function loadRankingCount(){
   if(!configured)return;
+  try{await ensureSupabase()}catch(error){console.error("Nie udało się uruchomić Supabase:",error);return}
   const filter="review_text.is.null,review_text.eq.";
   const [{count,error:countError},{data,error:ratingError}]=await Promise.all([
     supabaseClient.from("rankings").select("id",{count:"exact",head:true}).or(filter),
@@ -335,6 +353,7 @@ async function loadRankingCount(){
 async function loadRankings(){
   if(!configured){$("rankingContent").innerHTML='<p class="ranking-empty">Brak konfiguracji Supabase.</p>';return}
   if(rankingsLoaded||rankingsLoading)return;
+  try{await ensureSupabase()}catch(error){$("rankingContent").innerHTML='<p class="ranking-empty">Nie udało się połączyć z bazą.</p>';return}
   rankingsLoading=true;
   $("rankingContent").innerHTML='<p class="ranking-empty">Ładowanie rankingu…</p>';
   const {data,error}=await supabaseClient.from("rankings")
@@ -480,15 +499,17 @@ $("reviewForm").addEventListener("submit",async e=>{
 });
 $("year").textContent=new Date().getFullYear();
 if(configured){
+  // Render cached reviews immediately; do not wait for the Supabase CDN.
   readReviewsCache();
   loadReviews();
-  loadRankingCount();
-  supabaseClient.auth.getSession().then(({data})=>{
+  ensureSupabase().then(async client=>{
+    const {data}=await client.auth.getSession();
     currentUser=data.session?.user||null;
     updateAdminUI();
+    client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateAdminUI();render()});
     if(reviews.length)render();
-  });
-  supabaseClient.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateAdminUI();render()});
+  }).catch(error=>console.error("Supabase SDK:",error));
+  loadRankingCount();
 }else{
   updateAdminUI();
   $("reviews").innerHTML='<p class="empty">Strona czeka na konfigurację Supabase.</p>';
