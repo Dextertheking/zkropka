@@ -240,8 +240,14 @@ const wordTotal = s => (String(s||"").trim().match(/\S+/g) || []).length;
 function editorText(){return $("reviewText").innerText.replace(/\u00a0/g," ").trim()}
 function cleanRichHTML(html){
  const raw=String(html||"");
- if(!/<\/?[a-z][^>]*>/i.test(raw))return esc(raw).replace(/\r?\n/g,"<br>");
- const doc=new DOMParser().parseFromString(raw,"text/html");
+ const hasMarkup=/<\/?[a-z][^>]*>/i.test(raw);
+ const doc=new DOMParser().parseFromString(hasMarkup?raw:"", "text/html");
+ // Starsze recenzje były zapisane jako zwykły tekst z Enterami.
+ // Zamieniamy każdą linię na akapit, żeby miała taki sam odstęp jak nowe recenzje.
+ if(!hasMarkup){
+  const lines=raw.replace(/\r\n?/g,"\n").split(/\n+/).map(line=>line.trim()).filter(Boolean);
+  doc.body.innerHTML=lines.map(line=>`<p>${esc(line)}</p>`).join("");
+ }
  const allowed=new Set(["B","STRONG","U","BR","P","DIV","A"]);
  function clean(node){
   [...node.childNodes].forEach(child=>{
@@ -259,7 +265,29 @@ function cleanRichHTML(html){
    }else if(child.nodeType!==3){child.remove()}
   });
  }
- clean(doc.body);return doc.body.innerHTML;
+ clean(doc.body);
+ // Część starszych recenzji ma akapity oddzielone samymi znacznikami BR.
+ // Tylko taki stary format normalizujemy; istniejące P/DIV (np. Płomienie i Egipcjanin) zostają nietknięte.
+ if(!doc.body.querySelector("p,div")&&doc.body.querySelector("br")){
+  const fragment=doc.createDocumentFragment();
+  let paragraph=doc.createElement("p");
+  const flush=()=>{
+   if(paragraph.textContent.trim()||paragraph.querySelector("a,b,strong,u"))fragment.appendChild(paragraph);
+   paragraph=doc.createElement("p");
+  };
+  while(doc.body.firstChild){
+   const node=doc.body.firstChild;
+   if(node.nodeType===1&&node.tagName==="BR"){doc.body.removeChild(node);flush();}
+   else paragraph.appendChild(node);
+  }
+  flush();
+  doc.body.replaceChildren(fragment);
+ }else if(!doc.body.querySelector("p,div")&&doc.body.childNodes.length){
+  const paragraph=doc.createElement("p");
+  while(doc.body.firstChild)paragraph.appendChild(doc.body.firstChild);
+  doc.body.appendChild(paragraph);
+ }
+ return doc.body.innerHTML;
 }
 function plainText(html){const d=new DOMParser().parseFromString(String(html||""),"text/html");return d.body.textContent||""}
 function esc(s){return String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
