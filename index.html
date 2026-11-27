@@ -108,7 +108,7 @@ footer strong span{color:var(--red)}
 .field.full{grid-column:1/-1}
 .field label{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.1em}
 .field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid var(--line);background:white;color:var(--ink);border-radius:3px}
-.field textarea{min-height:145px;resize:vertical;font:16px/1.5 Georgia,serif}.editor-toolbar{display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:var(--soft);border:1px solid var(--line);border-bottom:0}.editor-toolbar button{min-width:34px;height:32px;padding:0 9px;border:1px solid var(--line);background:white;border-radius:3px;cursor:pointer;font-size:13px}.editor-toolbar button:hover{border-color:var(--red);color:var(--red)}.rich-editor{min-height:145px;max-height:360px;overflow:auto;padding:12px;border:1px solid var(--line);background:white;color:var(--ink);border-radius:0 0 3px 3px;font:16px/1.5 Georgia,serif;outline:none}.rich-editor:empty:before{content:attr(data-placeholder);color:#999}.rich-editor a{color:#2457a6;text-decoration:underline;text-decoration-color:#2457a6;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}.rich-editor a:hover{color:#173d78;text-decoration-color:#173d78}.rich-editor:focus{border-color:#999}
+.field textarea{min-height:145px;resize:vertical;font:16px/1.5 Georgia,serif}.editor-toolbar{display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:var(--soft);border:1px solid var(--line);border-bottom:0}.editor-toolbar button{min-width:34px;height:32px;padding:0 9px;border:1px solid var(--line);background:white;border-radius:3px;cursor:pointer;font-size:13px}.editor-toolbar button:hover{border-color:var(--red);color:var(--red)}.rich-editor{min-height:145px;max-height:360px;overflow:auto;padding:12px;border:1px solid var(--line);background:white;color:var(--ink);border-radius:0 0 3px 3px;font:16px/1.5 Georgia,serif;outline:none}.rich-editor:empty:before{content:attr(data-placeholder);color:#999}.rich-editor p,.rich-editor div{margin:0 0 14px}.rich-editor > :last-child{margin-bottom:0}.rich-editor a{color:#2457a6;text-decoration:underline;text-decoration-color:#2457a6;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}.rich-editor a:hover{color:#173d78;text-decoration-color:#173d78}.rich-editor:focus{border-color:#999}
 .wordline{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
 .wordline .over{color:var(--red);font-weight:800}
 .form-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px}
@@ -266,23 +266,52 @@ function cleanRichHTML(html){
   });
  }
  clean(doc.body);
- // Część starszych recenzji ma akapity oddzielone samymi znacznikami BR.
- // Tylko taki stary format normalizujemy; istniejące P/DIV (np. Płomienie i Egipcjanin) zostają nietknięte.
- if(!doc.body.querySelector("p,div")&&doc.body.querySelector("br")){
-  const fragment=doc.createDocumentFragment();
-  let paragraph=doc.createElement("p");
-  const flush=()=>{
-   if(paragraph.textContent.trim()||paragraph.querySelector("a,b,strong,u"))fragment.appendChild(paragraph);
-   paragraph=doc.createElement("p");
-  };
-  while(doc.body.firstChild){
-   const node=doc.body.firstChild;
-   if(node.nodeType===1&&node.tagName==="BR"){doc.body.removeChild(node);flush();}
-   else paragraph.appendChild(node);
+ // Normalizujemy BR-y na granice akapitów również wewnątrz wrapperów DIV.
+ // Starszy Mr. Robot miał tekst w jednym DIV-ie z BR-ami, a nowe wpisy
+ // z edytora mogą mieć dokładnie tę samą strukturę. Sam CSS nie doda tam odstępów.
+ function splitBreaks(container){
+  if(container.tagName==="P")return;
+  const original=[...container.childNodes];
+  const hasBreak=original.some(node=>node.nodeType===1&&node.tagName==="BR");
+
+  // Najpierw normalizuj zagnieżdżone kontenery, nawet gdy rodzic nie ma BR.
+  if(!hasBreak){
+   original.forEach(node=>{
+    if(node.nodeType===1&&(node.tagName==="DIV"||node.tagName==="P"))splitBreaks(node);
+   });
+   return;
   }
+
+  const output=[];
+  let inlineNodes=[];
+  const hasContent=nodes=>nodes.some(node=>
+   node.nodeType===1 || (node.nodeType===3&&node.textContent.trim())
+  );
+  const flush=()=>{
+   if(hasContent(inlineNodes)){
+    const paragraph=doc.createElement("p");
+    inlineNodes.forEach(node=>paragraph.appendChild(node));
+    output.push(paragraph);
+   }
+   inlineNodes=[];
+  };
+
+  original.forEach(node=>{
+   if(node.nodeType===1&&node.tagName==="BR"){
+    flush();
+   }else if(node.nodeType===1&&(node.tagName==="DIV"||node.tagName==="P")){
+    flush();
+    splitBreaks(node);
+    output.push(node);
+   }else{
+    inlineNodes.push(node);
+   }
+  });
   flush();
-  doc.body.replaceChildren(fragment);
- }else if(!doc.body.querySelector("p,div")&&doc.body.childNodes.length){
+  container.replaceChildren(...output);
+ }
+ splitBreaks(doc.body);
+ if(!doc.body.querySelector("p,div")&&doc.body.childNodes.length){
   const paragraph=doc.createElement("p");
   while(doc.body.firstChild)paragraph.appendChild(doc.body.firstChild);
   doc.body.appendChild(paragraph);
