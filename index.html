@@ -10,21 +10,9 @@
 <script>
 // Pobieranie recenzji startuje od razu, równolegle z ładowaniem biblioteki Supabase.
 // Klucz publishable jest publiczny (przeznaczony do przeglądarki).
-const earlyReviewsController=new AbortController();
-const earlyReviewsTimeout=setTimeout(()=>earlyReviewsController.abort(),5000);
-window.__reviewsEarly=fetch("https://pzolqenpqftidpeglhyf.supabase.co/rest/v1/reviews?select=id,title,creator,category,rating,link,review_text,image_url,created_at,show_on_home&show_on_home=eq.true&order=created_at.desc",{
-  headers:{apikey:"sb_publishable_dI54lS-FBLEK671KvndpwA_ZKoW7uNz"},
-  cache:"no-store",
-  signal:earlyReviewsController.signal
-})
-  .then(async response=>{
-    if(!response.ok)throw new Error("HTTP "+response.status);
-    const rows=await response.json();
-    if(!Array.isArray(rows))throw new Error("Nieprawidłowy format odpowiedzi");
-    return rows;
-  })
-  .catch(error=>{console.warn("Wczesne pobranie recenzji nie wyszło; uruchamiam pobranie klientem Supabase:",error);return null})
-  .finally(()=>clearTimeout(earlyReviewsTimeout));
+window.__reviewsEarly=fetch("https://pzolqenpqftidpeglhyf.supabase.co/rest/v1/reviews?select=*&show_on_home=eq.true&order=created_at.desc",{headers:{apikey:"sb_publishable_dI54lS-FBLEK671KvndpwA_ZKoW7uNz"}})
+  .then(r=>r.ok?r.json():Promise.reject(new Error("HTTP "+r.status)))
+  .catch(e=>{console.warn("Wczesne pobranie recenzji nie wyszło, użyję klienta Supabase:",e);return null});
 </script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='25' fill='%23e3342f'/%3E%3C/svg%3E">
 <style>
@@ -115,8 +103,8 @@ footer strong span{color:var(--red)}
 .dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
 .dialog h2{font:700 30px Georgia,serif;margin:0}
 .close{border:0;background:none;font-size:27px;cursor:pointer;color:var(--ink)}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.field{display:flex;flex-direction:column;gap:7px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 15px}
+.field{display:flex;flex-direction:column;gap:9px}
 .field.full{grid-column:1/-1}
 .field label{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.1em}
 .field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid var(--line);background:white;color:var(--ink);border-radius:3px}
@@ -284,87 +272,27 @@ function updateAdminUI(){
   $("logoutBtn").style.display = currentUser ? "inline-block" : "none";
 }
 const CACHE_KEY="zk_reviews_v1";
-function readCache(){
-  try{
-    const cached=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
-    // Pusty cache nigdy nie jest traktowany jako potwierdzona lista recenzji.
-    return Array.isArray(cached)&&cached.length>0?cached:null;
-  }catch{return null}
-}
-function writeCache(list){
-  // Nie nadpisuj poprawnego cache pustą odpowiedzią z API.
-  if(!Array.isArray(list)||list.length===0)return;
-  try{localStorage.setItem(CACHE_KEY,JSON.stringify(list))}catch{}
-}
-let reviewsLoadingPromise=null;
-async function loadReviews(useEarly=false){
-  if(!configured||!supabaseClient){
-    if(!reviewsLoaded){
-      reviewsError=true;
-      $("reviews").innerHTML='<p class="empty">Nie udało się połączyć z bazą recenzji. Spróbuj odświeżyć stronę.</p>';
-    }
+function readCache(){try{const c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");return Array.isArray(c)?c:null}catch{return null}}
+function writeCache(list){try{localStorage.setItem(CACHE_KEY,JSON.stringify(list))}catch{}}
+async function loadReviews(useEarly){
+  if(!configured || !supabaseClient){
+    $("reviews").innerHTML='<p class="empty">Nie udało się połączyć z bazą recenzji. Odśwież stronę za chwilę.</p>';
+    $("count").textContent=`${reviews.length} RECENZJI`;
     return;
   }
-  // Zapobiega równoległym, konkurującym pobraniom i nadpisywaniu poprawnych danych.
-  if(reviewsLoadingPromise)return reviewsLoadingPromise;
-  reviewsLoadingPromise=(async()=>{
-    try{
-    let data=null;
-    let earlyWasEmpty=false;
-    if(useEarly&&window.__reviewsEarly){
-      try{
-        const early=await window.__reviewsEarly;
-        if(Array.isArray(early)&&early.length>0)data=early;
-        else if(Array.isArray(early)&&early.length===0)earlyWasEmpty=true;
-      }catch(error){console.warn("Wczesne pobranie recenzji nie powiodło się:",error)}
-    }
-    // Jeśli wczesne zapytanie zwróciło [] lub błąd, wykonaj drugie zapytanie
-    // klientem Supabase. To jest ścieżka używana przez wcześniejszą wersję strony.
-    if(!Array.isArray(data)||data.length===0){
-      const result=await supabaseClient
-        .from("reviews")
-        .select("id,title,creator,category,rating,link,review_text,image_url,created_at,show_on_home")
-        .eq("show_on_home",true)
-        .order("created_at",{ascending:false});
-      if(result.error){
-        console.error("Błąd pobierania recenzji z Supabase:",result.error);
-        const cached=readCache();
-        if(cached){reviews=cached;reviewsLoaded=true;reviewsError=false;render();return}
-        reviewsError=true;
-        $("reviews").innerHTML='<p class="empty">Nie udało się pobrać recenzji. Dane nie zostały usunięte. Spróbuj odświeżyć stronę.</p>';
-        return;
-      }
-      data=Array.isArray(result.data)?result.data:[];
-    }
-    // W tej bazie powinny być opublikowane recenzje. Pusta odpowiedź nie może
-    // wyczyścić cache ani zostać pokazana jako pewny brak recenzji.
-    if(!Array.isArray(data)||data.length===0){
-      const cached=readCache();
-      if(cached){reviews=cached;reviewsLoaded=true;reviewsError=false;render();}
-      else{
-        reviewsError=true;
-        $("reviews").innerHTML='<p class="empty">Baza nie zwróciła recenzji. Spróbuj odświeżyć stronę za chwilę.</p>';
-      }
-      console.warn("Supabase zwrócił pustą listę recenzji; zachowuję poprzednie dane, jeśli są dostępne.",{earlyWasEmpty});
+  let data=null;
+  if(useEarly&&window.__reviewsEarly)data=await window.__reviewsEarly;
+  if(!Array.isArray(data)){
+    const res=await supabaseClient.from("reviews").select("*").eq("show_on_home",true).order("created_at",{ascending:false});
+    if(res.error){
+      console.error("Błąd pobierania recenzji:",res.error);
+      if(!reviewsLoaded){reviewsError=true;$("reviews").innerHTML='<p class="empty">Nie udało się pobrać recenzji. Spróbuj odświeżyć stronę.</p>'}
       return;
     }
-    reviews=data;
-    reviewsLoaded=true;
-    reviewsError=false;
-    writeCache(data);
-    render();
-    }catch(error){
-      console.error("Nieoczekiwany błąd ładowania recenzji:",error);
-      const cached=readCache();
-      if(cached){reviews=cached;reviewsLoaded=true;reviewsError=false;render();}
-      else{
-        reviewsError=true;
-        $("reviews").innerHTML='<p class="empty">Nie udało się pobrać recenzji. Dane nie zostały usunięte. Spróbuj odświeżyć stronę.</p>';
-      }
-    }
-  })();
-  try{return await reviewsLoadingPromise}
-  finally{reviewsLoadingPromise=null}
+    data=res.data||[];
+  }
+  reviews=data;reviewsLoaded=true;reviewsError=false;writeCache(data);
+  render();
 }
 async function loadRankingCount(){
   if(!configured)return;
@@ -445,6 +373,7 @@ function render(){
    $("title").value=r.title||"";$("creator").value=r.creator||"";
    $("category").value=r.category||"Filmy";$("rating").value=String(r.rating||10);
    $("reviewText").innerHTML=cleanRichHTML(r.review_text||"");$("link").value=r.link||"";
+   restoreReviewDraft(r.id);
    $("coverImage").value="";
    const n=wordTotal(editorText());
    $("wordCount").textContent=`${n} / 99`;$("wordCount").classList.toggle("over",n>99);
@@ -466,19 +395,55 @@ $("rankingSearch").addEventListener("input",renderRankings);
 $("search").addEventListener("input",render);
 function openDialog(id){$(id).classList.add("open")}
 function closeDialog(id){$(id).classList.remove("open")}
+const DRAFT_PREFIX="zk_reviews_draft_v1_";
+function draftKey(id=editingReviewId){return DRAFT_PREFIX+(id||"new")}
+function saveReviewDraft(){
+  if(!$("overlay").classList.contains("open"))return;
+  const draft={title:$("title").value,creator:$("creator").value,category:$("category").value,
+    rating:$("rating").value,reviewHTML:$("reviewText").innerHTML,link:$("link").value,savedAt:Date.now()};
+  try{localStorage.setItem(draftKey(),JSON.stringify(draft))}catch(error){console.warn("Nie udało się zapisać szkicu:",error)}
+}
+function restoreReviewDraft(id=null){
+  let draft=null;
+  try{draft=JSON.parse(localStorage.getItem(draftKey(id))||"null")}catch{}
+  if(!draft||typeof draft!=="object")return false;
+  $("title").value=draft.title||"";
+  $("creator").value=draft.creator||"";
+  $("category").value=draft.category||"Filmy";
+  $("rating").value=String(draft.rating||10);
+  $("reviewText").innerHTML=cleanRichHTML(draft.reviewHTML||"");
+  $("link").value=draft.link||"";
+  $("coverImage").value="";
+  updateWordCount();
+  return true;
+}
+function clearReviewDraft(id=null){try{localStorage.removeItem(draftKey(id))}catch{}}
 $("openAdd").addEventListener("click",()=>{
  if(!currentUser){openDialog("loginOverlay");return}
- editingReviewId=null;$("reviewForm").reset();
+ editingReviewId=null;
  $("dialogTitle").textContent="Nowa recenzja";$("saveBtn").textContent="OPUBLIKUJ";
- $("reviewText").innerHTML="";$("wordCount").textContent="0 / 99";$("wordCount").classList.remove("over");$("saveBtn").disabled=true;
+ if(!restoreReviewDraft(null)){
+   $("reviewForm").reset();$("reviewText").innerHTML="";
+   $("wordCount").textContent="0 / 99";$("wordCount").classList.remove("over");$("saveBtn").disabled=true;
+ }
  openDialog("overlay");
 });
 $("logoutBtn").addEventListener("click",async()=>{if(!supabaseClient)return;await supabaseClient.auth.signOut();currentUser=null;updateAdminUI();await loadReviews()});
-$("closeAdd").addEventListener("click",()=>{closeDialog("overlay");editingReviewId=null;});
+$("closeAdd").addEventListener("click",()=>{saveReviewDraft();closeDialog("overlay");editingReviewId=null;});
 $("closeLogin").addEventListener("click",()=>closeDialog("loginOverlay"));
-["overlay","loginOverlay"].forEach(id=>$(id).addEventListener("click",e=>{if(e.target===$(id))closeDialog(id)}));
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDialog("overlay");closeDialog("loginOverlay")}});
+$("overlay").addEventListener("click",e=>{
+  // Klik poza oknem recenzji niczego nie zamyka.
+  if(e.target===$("overlay"))e.preventDefault();
+});
+$("loginOverlay").addEventListener("click",e=>{if(e.target===$("loginOverlay"))closeDialog("loginOverlay")});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&$("loginOverlay").classList.contains("open"))closeDialog("loginOverlay");
+  // Escape nie zamyka formularza recenzji przypadkowo.
+});
 $("reviewText").addEventListener("input",updateWordCount);
+$("reviewForm").addEventListener("input",saveReviewDraft);
+$("reviewForm").addEventListener("change",saveReviewDraft);
+window.addEventListener("beforeunload",saveReviewDraft);
 function updateWordCount(){const n=wordTotal(editorText());$("wordCount").textContent=`${n} / 99`;$("wordCount").classList.toggle("over",n>99);$("saveBtn").disabled=n>99||n===0}
 document.querySelectorAll("[data-command]").forEach(button=>button.addEventListener("mousedown",e=>e.preventDefault()));
 document.querySelectorAll("[data-command]").forEach(button=>button.addEventListener("click",()=>{ $("reviewText").focus();document.execCommand(button.dataset.command,false,null);updateWordCount();}));
@@ -535,6 +500,7 @@ $("reviewForm").addEventListener("submit",async e=>{
    : await supabaseClient.from("reviews").insert(payload);
  button.textContent=editingReviewId?"ZAPISZ ZMIANY":"OPUBLIKUJ";button.disabled=false;
  if(result.error){alert(editingReviewId?"Nie udało się zapisać zmian. Sprawdź uprawnienia Supabase.":"Nie udało się opublikować recenzji. Sprawdź uprawnienia Supabase.");console.error(result.error);return}
+ clearReviewDraft(editingReviewId);
  editingReviewId=null;$("reviewForm").reset();$("wordCount").textContent="0 / 99";$("wordCount").classList.remove("over");button.disabled=true;
  $("dialogTitle").textContent="Nowa recenzja";button.textContent="OPUBLIKUJ";
  closeDialog("overlay");setCategory("Wszystkie");$("search").value="";await loadReviews();
@@ -543,8 +509,8 @@ $("year").textContent=new Date().getFullYear();
 if(configured){
   // Pobierz recenzje od razu. Nie uzależniaj ich od odczytu sesji administratora.
   const cached=readCache();
-  if(cached&&cached.length){reviews=cached;reviewsLoaded=true;render()}
-  // Najpierw recenzje; pusty cache ani pusty wynik wczesnego fetchu nie blokują fallbacku.
+  if(cached){reviews=cached;reviewsLoaded=true;render()}
+  // Najpierw recenzje, dopiero potem statystyki rankingu, żeby nie dławić łącza.
   loadReviews(true).then(loadRankingCount);
   supabaseClient.auth.getSession().then(({data})=>{
     currentUser=data.session?.user||null;
