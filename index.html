@@ -118,6 +118,36 @@ footer strong span{color:var(--red)}
 .delete{border:0;background:none;color:var(--red);font-size:11px;font-weight:800;cursor:pointer}#loginMessage{max-width:260px}
 @media(max-width:720px){.hero{grid-template-columns:1fr;gap:18px;padding:22px 0}.hero-stats{justify-self:stretch;display:flex;gap:28px;padding:14px 0 0;border-left:0;border-top:1px solid var(--line)}.hero-stat strong{font-size:22px}.wrap{width:min(100% - 32px,560px)}.top{min-height:0;padding:18px 0;align-items:flex-start;flex-wrap:wrap}.header-tagline{padding-left:14px;font-size:9px}nav{gap:17px;flex-wrap:wrap;justify-content:flex-start;width:100%}.hero{padding:22px 0;grid-template-columns:1fr;gap:18px}.grid{grid-template-columns:1fr}.review-cover{width:88px;flex-basis:88px;max-height:132px}.review-layout{gap:14px}.toolbar{padding-top:18px}.controls{width:100%;margin-left:0}.sorts{width:100%}.search{flex:1;min-width:0}.review h2{font-size:27px}footer{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.dialog{padding:22px}}
 [data-netlify-badge],#netlify-badge,.netlify-badge,iframe[src*="netlify.com/badge"]{display:none!important;pointer-events:none!important}
+
+/* Ranking: układ kart na telefonach zamiast szerokiej, przewijanej tabeli. */
+@media (max-width:720px){
+  #rankingi .toolbar{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:18px 0 16px}
+  #rankingi .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:7px}
+  #rankingi .filters .pill{min-width:0;padding:10px 5px;font-size:12px;text-align:center}
+  #rankingSearch{display:block;width:100%;min-width:0;flex:0 0 auto}
+  #rankingTitle{margin:2px 0 8px;line-height:1.5}
+  #rankingContent,.ranking-table-wrap{width:100%;max-width:100%;min-width:0;overflow:visible}
+  .ranking-table{display:block;width:100%;min-width:0;table-layout:auto;font-size:14px}
+  .ranking-table colgroup,.ranking-table thead{display:none}
+  .ranking-table tbody{display:block;width:100%}
+  .ranking-table tr{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"title rating" "creator rating" "source source";
+    align-items:start;column-gap:12px;row-gap:5px;width:100%;height:auto;
+    padding:13px 0 14px;border-bottom:1px solid var(--line)
+  }
+  .ranking-table td{
+    display:block;min-width:0;height:auto;padding:0;border:0;white-space:normal;
+    overflow:visible;text-overflow:clip;line-height:1.4;vertical-align:top
+  }
+  .ranking-table td:first-child{grid-area:title;font-size:14px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+  .ranking-table td:nth-child(2){grid-area:creator;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+  .ranking-table td:nth-child(3){grid-area:rating;justify-self:end;align-self:start;padding-left:8px;font-size:15px;text-align:right;white-space:nowrap}
+  .ranking-table td:last-child{grid-area:source;margin-top:3px;white-space:normal}
+  .ranking-table td:last-child a{display:inline-block;white-space:nowrap;font-size:10px}
+  .ranking-empty{padding:16px 0}
+}
+
 </style>
 </head>
 <body>
