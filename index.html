@@ -44,7 +44,15 @@ nav a.active{color:var(--red)}
 .ranking-table td:last-child a:hover{color:var(--red)}
 .ranking-empty{padding:20px 0;color:var(--muted)}
 .view-hidden{display:none!important}
-@media(max-width:720px){.review-title-row{grid-template-columns:minmax(0,1fr) 82px;column-gap:18px}.review-title-row .rating{min-width:82px;padding-left:8px}.ranking-table th,.ranking-table td{padding:9px 8px;height:40px}.ranking-table{font-size:12px}.ranking-table th{font-size:9px}}
+@media(max-width:720px){
+.review-title-row{grid-template-columns:minmax(0,1fr) 72px;column-gap:8px;align-items:start}
+.review-title-row h2{font-size:22px;line-height:1.12;letter-spacing:-.055em;min-width:0;overflow-wrap:anywhere}
+.review-title-row .rating{min-width:0;width:72px;box-sizing:border-box;padding:0;text-align:right;font-size:14px;white-space:nowrap;justify-self:end}
+.review-title-row .rating strong{font-size:23px}
+.ranking-table th,.ranking-table td{padding:9px 8px;height:40px}
+.ranking-table{font-size:12px}
+.ranking-table th{font-size:9px}
+}
 .hero{padding:22px 0 24px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,700px) minmax(170px,1fr);gap:44px;align-items:center}.hero-copy{max-width:700px;align-self:center}.hero .intro{max-width:700px!important;text-align:left;line-height:1.5}
 .kicker{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin:0 0 20px}
 h1{font:700 clamp(42px,7vw,78px)/.98 "Courier New",Courier,monospace;letter-spacing:-.075em;max-width:850px;margin:0}
