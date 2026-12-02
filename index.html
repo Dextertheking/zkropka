@@ -159,50 +159,6 @@ footer strong span{color:var(--red)}
   .ranking-empty{padding:16px 0}
 }
 
-
-/* Final mobile typography/layout overrides: keep after all legacy rules */
-@media (max-width: 720px) {
-  .review .review-title-row {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) 64px !important;
-    column-gap: 6px !important;
-    align-items: start !important;
-  }
-  .review .review-title-row h2 {
-    font-size: 19px !important;
-    line-height: 1.18 !important;
-    letter-spacing: -0.035em !important;
-    min-width: 0 !important;
-    overflow-wrap: normal !important;
-    word-break: normal !important;
-    hyphens: none !important;
-  }
-  .review .review-title-row .rating {
-    width: 64px !important;
-    min-width: 0 !important;
-    padding: 0 !important;
-    justify-self: end !important;
-    text-align: right !important;
-    white-space: nowrap !important;
-    font-size: 13px !important;
-  }
-  .review .review-title-row .rating strong {
-    font-size: 21px !important;
-  }
-  .review .body {
-    font-size: 16px !important;
-    line-height: 1.58 !important;
-  }
-  .review .body p,
-  .review .body div {
-    margin-bottom: 13px !important;
-  }
-  /* Tylko ocena recenzji „Egipcjanin Sinuhe” */
-  .review-egipcjanin .review-title-row .rating strong {
-    font-size: 19px !important;
-  }
-}
-
 </style>
 </head>
 <body>
@@ -267,6 +223,7 @@ footer strong span{color:var(--red)}
     <div class="about-links" aria-label="Moje profile">
       <a href="https://www.filmweb.pl/user/dextertheking" target="_blank" rel="noopener noreferrer">MÓJ FILMWEB <span>↗</span></a>
       <a href="https://lubimyczytac.pl/profil/480435/Dominikke" target="_blank" rel="noopener noreferrer">MOJE LUBIMY CZYTAĆ <span>↗</span></a>
+      <a href="moj-bel-kot.html" target="_blank" rel="noopener noreferrer">MÓJ BEŁKOT <span>↗</span></a>
     </div>
   </section>
 </main>
@@ -498,7 +455,7 @@ function render(){
  $("count").textContent=`${list.length} ${list.length===1?"RECENZJA":"RECENZJI"}`;
  list.sort((a,b)=>sort==="highest"?b.rating-a.rating:sort==="lowest"?a.rating-b.rating:new Date(b.created_at)-new Date(a.created_at));
 
- $("reviews").innerHTML=list.length?list.map((r,i)=>`<article class="review ${String(r.title||"").trim()==="Egipcjanin Sinuhe"?"review-egipcjanin":""}"><div class="review-layout">
+ $("reviews").innerHTML=list.length?list.map((r,i)=>`<article class="review"><div class="review-layout">
  ${r.image_url?`<img class="review-cover" src="${esc(r.image_url)}" alt="Okładka: ${esc(r.title)}" decoding="async" ${i<2?'fetchpriority="high"':'loading="lazy"'}>`:""}
  <div class="review-content">
  <div class="meta"><span class="category">${esc(r.category)}</span><span class="date">${formatDate(r.created_at)}</span></div>
