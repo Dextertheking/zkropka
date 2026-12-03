@@ -620,24 +620,531 @@ $("reviewForm").addEventListener("submit",async e=>{
 
 // Stałe przypisanie cytatu do daty: wszyscy widzą ten sam cytat danego dnia.
 const dailyQuotes = [
-  {text:"The secret ingredient is crime.",author:"Super Hans",work:"Peep Show · S4E3, University Challenge",source:"https://www.imdb.com/title/tt0672484/quotes/"},
-  {text:"You can't make a Tomlette without breaking some Greggs.",author:"Tom Wambsgans",work:"Succession · S2E9, DC",source:"https://www.theguardian.com/tv-and-radio/2023/may/27/succession-insults-all-time-best-zingers-sick-burns"},
-  {text:"You probably don't even hear it when it happens.",author:"Bobby Baccalieri",work:"The Sopranos · S6E13, Soprano Home Movies",source:"https://joedef.github.io/sopranos-wiki/data/quotes/"},
-  {text:"This is an environment of welcoming, and you should just get the hell out of here.",author:"Michael Scott",work:"The Office",source:"https://www.imdb.com/title/tt0386676/quotes/"},
-  {text:"Lately I'm getting the feeling that I came in at the end. The best is over.",author:"Tony Soprano",work:"The Sopranos · S1E1",source:"https://joedef.github.io/sopranos-wiki/data/quotes/"},
-  {text:"You don't hear much about syphilis these days. Very much the Myspace of STDs.",author:"Tom Wambsgans",work:"Succession · S2E6, Argestes",source:"https://www.theguardian.com/tv-and-radio/2023/may/27/succession-insults-all-time-best-zingers-sick-burns"},
-  {text:"It's all a big nothing.",author:"Livia Soprano",work:"The Sopranos · S2",source:"https://joedef.github.io/sopranos-wiki/data/quotes/"},
-  {text:"I have measured out my life with coffee spoons.",author:"T. S. Eliot",work:"The Love Song of J. Alfred Prufrock",source:"https://www.poetryfoundation.org/poems/44212/the-love-song-of-j-alfred-prufrock"},
-  {text:"All that we see or seem is but a dream within a dream.",author:"Edgar Allan Poe",work:"A Dream Within a Dream",source:"https://www.poetryfoundation.org/poems/48630/a-dream-within-a-dream"},
-  {text:"Do I contradict myself? Very well then I contradict myself.",author:"Walt Whitman",work:"Song of Myself",source:"https://www.gutenberg.org/ebooks/1322"},
-  {text:"It's no use going back to yesterday, because I was a different person then.",author:"Lewis Carroll",work:"Through the Looking-Glass",source:"https://www.gutenberg.org/ebooks/12"},
-  {text:"There is a crack in everything.",author:"Leonard Cohen",work:"Anthem",source:"https://www.youtube.com/watch?v=c8-BT6y_wYg"},
-  {text:"I'll tell you what freedom is to me: no fear.",author:"Nina Simone",work:"Interview",source:"https://www.ez-blitz.com/blog/2020/4/20/w31fzxez3vel6bw5yegxu76rmjg5mi"},
-  {text:"I don't know where I'm going from here, but I promise it won't be boring.",author:"David Bowie",work:"Madison Square Garden · 1997",source:"https://www.radiox.co.uk/artists/david-bowie/david-bowie-in-his-own-words-his-best-quotes/"},
-  {text:"Those who want respect, give respect.",author:"Tony Soprano",work:"The Sopranos",source:"https://joedef.github.io/sopranos-wiki/data/quotes/"},
-  {text:"I'm not superstitious, but I am a little stitious.",author:"Michael Scott",work:"The Office · S4E1, Fun Run",source:"https://www.imdb.com/title/tt1026035/quotes/"},
-  {text:"Would I rather be feared or loved? Both.",author:"Michael Scott",work:"The Office",source:"https://www.imdb.com/title/tt0386676/quotes/"},
-  {text:"I'm always thinking one step ahead, like a carpenter that makes stairs.",author:"Andy Bernard",work:"The Office",source:"https://www.imdb.com/title/tt0386676/quotes/"}
+  {
+    "text": "The secret ingredient is crime.",
+    "author": "Super Hans",
+    "work": "Peep Show Â· S4E3, University Challenge"
+  },
+  {
+    "text": "You can't make a Tomlette without breaking some Greggs.",
+    "author": "Tom Wambsgans",
+    "work": "Succession Â· S2E9, DC"
+  },
+  {
+    "text": "You probably don't even hear it when it happens.",
+    "author": "Bobby Baccalieri",
+    "work": "The Sopranos Â· S6E13, Soprano Home Movies"
+  },
+  {
+    "text": "This is an environment of welcoming, and you should just get the hell out of here.",
+    "author": "Michael Scott",
+    "work": "The Office"
+  },
+  {
+    "text": "Lately I'm getting the feeling that I came in at the end. The best is over.",
+    "author": "Tony Soprano",
+    "work": "The Sopranos Â· S1E1"
+  },
+  {
+    "text": "You don't hear much about syphilis these days. Very much the Myspace of STDs.",
+    "author": "Tom Wambsgans",
+    "work": "Succession Â· S2E6, Argestes"
+  },
+  {
+    "text": "It's all a big nothing.",
+    "author": "Livia Soprano",
+    "work": "The Sopranos Â· S2"
+  },
+  {
+    "text": "I have measured out my life with coffee spoons.",
+    "author": "T. S. Eliot",
+    "work": "The Love Song of J. Alfred Prufrock"
+  },
+  {
+    "text": "All that we see or seem is but a dream within a dream.",
+    "author": "Edgar Allan Poe",
+    "work": "A Dream Within a Dream"
+  },
+  {
+    "text": "Do I contradict myself? Very well then I contradict myself.",
+    "author": "Walt Whitman",
+    "work": "Song of Myself"
+  },
+  {
+    "text": "It's no use going back to yesterday, because I was a different person then.",
+    "author": "Lewis Carroll",
+    "work": "Through the Looking-Glass"
+  },
+  {
+    "text": "There is a crack in everything.",
+    "author": "Leonard Cohen",
+    "work": "Anthem"
+  },
+  {
+    "text": "I'll tell you what freedom is to me: no fear.",
+    "author": "Nina Simone",
+    "work": "Interview"
+  },
+  {
+    "text": "I don't know where I'm going from here, but I promise it won't be boring.",
+    "author": "David Bowie",
+    "work": "Madison Square Garden Â· 1997"
+  },
+  {
+    "text": "Those who want respect, give respect.",
+    "author": "Tony Soprano",
+    "work": "The Sopranos"
+  },
+  {
+    "text": "I'm not superstitious, but I am a little stitious.",
+    "author": "Michael Scott",
+    "work": "The Office Â· S4E1, Fun Run"
+  },
+  {
+    "text": "Would I rather be feared or loved? Both.",
+    "author": "Michael Scott",
+    "work": "The Office"
+  },
+  {
+    "text": "I'm always thinking one step ahead, like a carpenter that makes stairs.",
+    "author": "Andy Bernard",
+    "work": "The Office"
+  },
+  {
+    "text": "There are more things in heaven and earth, Horatio, than are dreamt of in your philosophy.",
+    "author": "Hamlet",
+    "work": "Hamlet · Act 1, Scene 5"
+  },
+  {
+    "text": "The time is out of joint. O cursed spite, that ever I was born to set it right!",
+    "author": "Hamlet",
+    "work": "Hamlet · Act 1, Scene 5"
+  },
+  {
+    "text": "Thus conscience does make cowards of us all.",
+    "author": "Hamlet",
+    "work": "Hamlet · Act 3, Scene 1"
+  },
+  {
+    "text": "Something is rotten in the state of Denmark.",
+    "author": "Marcellus",
+    "work": "Hamlet · Act 1, Scene 4"
+  },
+  {
+    "text": "The play's the thing wherein I'll catch the conscience of the King.",
+    "author": "Hamlet",
+    "work": "Hamlet · Act 2, Scene 2"
+  },
+  {
+    "text": "Lord, what fools these mortals be!",
+    "author": "Puck",
+    "work": "A Midsummer Night's Dream · Act 3, Scene 2"
+  },
+  {
+    "text": "The course of true love never did run smooth.",
+    "author": "Lysander",
+    "work": "A Midsummer Night's Dream · Act 1, Scene 1"
+  },
+  {
+    "text": "Nothing can come of nothing.",
+    "author": "King Lear",
+    "work": "King Lear · Act 1, Scene 1"
+  },
+  {
+    "text": "I am a man more sinned against than sinning.",
+    "author": "King Lear",
+    "work": "King Lear · Act 3, Scene 2"
+  },
+  {
+    "text": "As flies to wanton boys are we to the gods; they kill us for their sport.",
+    "author": "Gloucester",
+    "work": "King Lear · Act 4, Scene 1"
+  },
+  {
+    "text": "When we are born, we cry that we are come to this great stage of fools.",
+    "author": "King Lear",
+    "work": "King Lear · Act 4, Scene 5"
+  },
+  {
+    "text": "What's done cannot be undone.",
+    "author": "Lady Macbeth",
+    "work": "Macbeth · Act 5, Scene 1"
+  },
+  {
+    "text": "It will have blood, they say; blood will have blood.",
+    "author": "Macbeth",
+    "work": "Macbeth · Act 3, Scene 4"
+  },
+  {
+    "text": "By the pricking of my thumbs, something wicked this way comes.",
+    "author": "Second Witch",
+    "work": "Macbeth · Act 4, Scene 1"
+  },
+  {
+    "text": "Fair is foul, and foul is fair.",
+    "author": "The Witches",
+    "work": "Macbeth · Act 1, Scene 1"
+  },
+  {
+    "text": "The better part of Valour, is Discretion.",
+    "author": "Falstaff",
+    "work": "Henry IV, Part 1 · Act 5, Scene 4"
+  },
+  {
+    "text": "Uneasy lies the head that wears a crown.",
+    "author": "King Henry IV",
+    "work": "Henry IV, Part 2 · Act 3, Scene 1"
+  },
+  {
+    "text": "We are such stuff as dreams are made on.",
+    "author": "Prospero",
+    "work": "The Tempest · Act 4, Scene 1"
+  },
+  {
+    "text": "Hell is empty and all the devils are here.",
+    "author": "Ariel",
+    "work": "The Tempest · Act 1, Scene 2"
+  },
+  {
+    "text": "The fault, dear Brutus, is not in our stars, but in ourselves.",
+    "author": "Cassius",
+    "work": "Julius Caesar · Act 1, Scene 2"
+  },
+  {
+    "text": "Cowards die many times before their deaths; the valiant never taste of death but once.",
+    "author": "Julius Caesar",
+    "work": "Julius Caesar · Act 2, Scene 2"
+  },
+  {
+    "text": "Brevity is the soul of wit.",
+    "author": "Polonius",
+    "work": "Hamlet · Act 2, Scene 2"
+  },
+  {
+    "text": "There is nothing either good or bad, but thinking makes it so.",
+    "author": "Hamlet",
+    "work": "Hamlet · Act 2, Scene 2"
+  },
+  {
+    "text": "I must be cruel, only to be kind.",
+    "author": "Hamlet",
+    "work": "Hamlet · Act 3, Scene 4"
+  },
+  {
+    "text": "All the world's a stage, and all the men and women merely players.",
+    "author": "Jaques",
+    "work": "As You Like It · Act 2, Scene 7"
+  },
+  {
+    "text": "The fool doth think he is wise, but the wise man knows himself to be a fool.",
+    "author": "Touchstone",
+    "work": "As You Like It · Act 5, Scene 1"
+  },
+  {
+    "text": "Some are born great, some achieve greatness, and some have greatness thrust upon 'em.",
+    "author": "Malvolio",
+    "work": "Twelfth Night · Act 2, Scene 5"
+  },
+  {
+    "text": "Better a witty fool than a foolish wit.",
+    "author": "Feste",
+    "work": "Twelfth Night · Act 1, Scene 5"
+  },
+  {
+    "text": "The world is grown so bad, that wrens make prey where eagles dare not perch.",
+    "author": "Richard III",
+    "work": "Richard III · Act 1, Scene 3"
+  },
+  {
+    "text": "I can resist everything except temptation.",
+    "author": "Lord Darlington",
+    "work": "Lady Windermere's Fan · Act 1"
+  },
+  {
+    "text": "The truth is rarely pure and never simple.",
+    "author": "Algernon Moncrieff",
+    "work": "The Importance of Being Earnest · Act 1"
+  },
+  {
+    "text": "Experience is the name everyone gives to their mistakes.",
+    "author": "Algernon Moncrieff",
+    "work": "The Importance of Being Earnest · Act 1"
+  },
+  {
+    "text": "I am not young enough to know everything.",
+    "author": "Ernest",
+    "work": "J. M. Barrie · The Admirable Crichton · Act 1"
+  },
+  {
+    "text": "The only way to get rid of a temptation is to yield to it.",
+    "author": "Oscar Wilde",
+    "work": "The Picture of Dorian Gray"
+  },
+  {
+    "text": "Behind every exquisite thing that existed, there was something tragic.",
+    "author": "Oscar Wilde",
+    "work": "The Picture of Dorian Gray"
+  },
+  {
+    "text": "Nowadays people know the price of everything and the value of nothing.",
+    "author": "Oscar Wilde",
+    "work": "The Picture of Dorian Gray"
+  },
+  {
+    "text": "To define is to limit.",
+    "author": "Lord Henry Wotton",
+    "work": "The Picture of Dorian Gray"
+  },
+  {
+    "text": "It is absurd to divide people into good and bad. People are either charming or tedious.",
+    "author": "Oscar Wilde",
+    "work": "The Importance of Being Earnest"
+  },
+  {
+    "text": "I have the simplest tastes. I am always satisfied with the best.",
+    "author": "Oscar Wilde",
+    "work": "The Picture of Dorian Gray"
+  },
+  {
+    "text": "We are all in the gutter, but some of us are looking at the stars.",
+    "author": "Oscar Wilde",
+    "work": "Lady Windermere's Fan · Act 3"
+  },
+  {
+    "text": "I can never read all the books I want; I can never be all the people I want and live all the lives I want.",
+    "author": "Sylvia Plath",
+    "work": "The Unabridged Journals of Sylvia Plath"
+  },
+  {
+    "text": "I took a deep breath and listened to the old brag of my heart. I am, I am, I am.",
+    "author": "Sylvia Plath",
+    "work": "The Bell Jar"
+  },
+  {
+    "text": "Do I dare disturb the universe?",
+    "author": "T. S. Eliot",
+    "work": "The Love Song of J. Alfred Prufrock"
+  },
+  {
+    "text": "I should have been a pair of ragged claws scuttling across the floors of silent seas.",
+    "author": "T. S. Eliot",
+    "work": "The Love Song of J. Alfred Prufrock"
+  },
+  {
+    "text": "I became insane, with long intervals of horrible sanity.",
+    "author": "Edgar Allan Poe",
+    "work": "Letter to George W. Eveleth · 1848"
+  },
+  {
+    "text": "The boundaries which divide Life from Death are at best shadowy and vague.",
+    "author": "Edgar Allan Poe",
+    "work": "The Premature Burial"
+  },
+  {
+    "text": "There is no exquisite beauty without some strangeness in the proportion.",
+    "author": "Edgar Allan Poe",
+    "work": "Ligeia"
+  },
+  {
+    "text": "I have great faith in fools; self-confidence my friends call it.",
+    "author": "Edgar Allan Poe",
+    "work": "Marginalia"
+  },
+  {
+    "text": "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.",
+    "author": "Jane Austen",
+    "work": "Pride and Prejudice · Chapter 1"
+  },
+  {
+    "text": "I declare after all there is no enjoyment like reading!",
+    "author": "Caroline Bingley",
+    "work": "Pride and Prejudice · Chapter 11"
+  },
+  {
+    "text": "One half of the world cannot understand the pleasures of the other.",
+    "author": "Emma Woodhouse",
+    "work": "Emma · Volume 1, Chapter 9"
+  },
+  {
+    "text": "There is nothing like staying at home for real comfort.",
+    "author": "Jane Austen",
+    "work": "Emma · Chapter 13"
+  },
+  {
+    "text": "I have been used to consider poetry as the food of love.",
+    "author": "Jane Austen",
+    "work": "Pride and Prejudice · Chapter 9"
+  },
+  {
+    "text": "I am half agony, half hope.",
+    "author": "Captain Wentworth",
+    "work": "Persuasion · Chapter 23"
+  },
+  {
+    "text": "My courage always rises at every attempt to intimidate me.",
+    "author": "Elizabeth Bennet",
+    "work": "Pride and Prejudice · Chapter 31"
+  },
+  {
+    "text": "There is no charm equal to tenderness of heart.",
+    "author": "Jane Austen",
+    "work": "Emma · Chapter 5"
+  },
+  {
+    "text": "Call me Ishmael.",
+    "author": "Herman Melville",
+    "work": "Moby-Dick · Chapter 1"
+  },
+  {
+    "text": "I know not all that may be coming, but be it what it will, I'll go to it laughing.",
+    "author": "Ishmael",
+    "work": "Moby-Dick · Chapter 1"
+  },
+  {
+    "text": "Better to sleep with a sober cannibal than a drunken Christian.",
+    "author": "Ishmael",
+    "work": "Moby-Dick · Chapter 3"
+  },
+  {
+    "text": "It is not down in any map; true places never are.",
+    "author": "Ishmael",
+    "work": "Moby-Dick · Chapter 12"
+  },
+  {
+    "text": "There is a wisdom that is woe; but there is a woe that is madness.",
+    "author": "Ishmael",
+    "work": "Moby-Dick · Chapter 96"
+  },
+  {
+    "text": "I ought to be thy Adam, but I am rather the fallen angel.",
+    "author": "The Creature",
+    "work": "Frankenstein · Chapter 10"
+  },
+  {
+    "text": "Nothing is so painful to the human mind as a great and sudden change.",
+    "author": "Mary Shelley",
+    "work": "Frankenstein · Chapter 23"
+  },
+  {
+    "text": "Beware; for I am fearless, and therefore powerful.",
+    "author": "The Creature",
+    "work": "Frankenstein · Chapter 10"
+  },
+  {
+    "text": "Life, although it may only be an accumulation of anguish, is dear to me, and I will defend it.",
+    "author": "The Creature",
+    "work": "Frankenstein · Chapter 10"
+  },
+  {
+    "text": "The world was to me a secret which I desired to discover.",
+    "author": "Victor Frankenstein",
+    "work": "Frankenstein · Chapter 2"
+  },
+  {
+    "text": "It was the best of times, it was the worst of times.",
+    "author": "Charles Dickens",
+    "work": "A Tale of Two Cities · Book 1, Chapter 1"
+  },
+  {
+    "text": "There are books of which the backs and covers are by far the best parts.",
+    "author": "Charles Dickens",
+    "work": "Oliver Twist · Chapter 2"
+  },
+  {
+    "text": "We need never be ashamed of our tears.",
+    "author": "Charles Dickens",
+    "work": "Great Expectations · Chapter 19"
+  },
+  {
+    "text": "It is a far, far better thing that I do, than I have ever done.",
+    "author": "Sydney Carton",
+    "work": "A Tale of Two Cities · Book 3, Chapter 15"
+  },
+  {
+    "text": "I must not fear. Fear is the mind-killer.",
+    "author": "Frank Herbert",
+    "work": "Dune · Litany Against Fear"
+  },
+  {
+    "text": "A beginning is the time for taking the most delicate care that the balances are correct.",
+    "author": "Frank Herbert",
+    "work": "Dune"
+  },
+  {
+    "text": "The most important thing in life is to learn how to give out love, and to let it come in.",
+    "author": "Morrie Schwartz",
+    "work": "Tuesdays with Morrie"
+  },
+  {
+    "text": "So it goes.",
+    "author": "Kurt Vonnegut",
+    "work": "Slaughterhouse-Five"
+  },
+  {
+    "text": "Everything was beautiful and nothing hurt.",
+    "author": "Kurt Vonnegut",
+    "work": "Slaughterhouse-Five"
+  },
+  {
+    "text": "And so it goes.",
+    "author": "Kurt Vonnegut",
+    "work": "Slaughterhouse-Five"
+  },
+  {
+    "text": "We are what we pretend to be, so we must be careful about what we pretend to be.",
+    "author": "Kurt Vonnegut",
+    "work": "Mother Night"
+  },
+  {
+    "text": "I tell you, we are here on Earth to fart around, and don't let anybody tell you different.",
+    "author": "Kurt Vonnegut",
+    "work": "A Man Without a Country"
+  },
+  {
+    "text": "The trouble with having an open mind, of course, is that people will insist on coming along and trying to put things in it.",
+    "author": "Terry Pratchett",
+    "work": "Diggers"
+  },
+  {
+    "text": "It is well known that a vital ingredient of success is not knowing that what you're attempting can't be done.",
+    "author": "Terry Pratchett",
+    "work": " equal Rites"
+  },
+  {
+    "text": "The truth may be out there, but the lies are inside your head.",
+    "author": "Terry Pratchett",
+    "work": "Hogfather"
+  },
+  {
+    "text": "The readiness is all.",
+    "author": "Hamlet",
+    "work": "Hamlet · Act 5, Scene 2"
+  },
+  {
+    "text": "Our doubts are traitors, and make us lose the good we oft might win, by fearing to attempt.",
+    "author": "Lucio",
+    "work": "Measure for Measure · Act 1, Scene 4"
+  },
+  {
+    "text": "The evil that men do lives after them; the good is oft interred with their bones.",
+    "author": "Mark Antony",
+    "work": "Julius Caesar · Act 3, Scene 2"
+  },
+  {
+    "text": "There is no darkness but ignorance.",
+    "author": "Feste",
+    "work": "Twelfth Night · Act 4, Scene 2"
+  },
+  {
+    "text": "The web of our life is of a mingled yarn, good and ill together.",
+    "author": "First Lord",
+    "work": "All’s Well That Ends Well · Act 4, Scene 3"
+  },
+  {
+    "text": "I would give all my fame for a pot of ale and safety.",
+    "author": "Hotspur",
+    "work": "Henry IV, Part 1 · Act 5, Scene 4"
+  }
 ];
 function getWarsawDateKey(){
   const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Warsaw",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
