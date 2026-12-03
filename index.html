@@ -219,6 +219,7 @@ footer strong span{color:var(--red)}
         <button class="pill" data-ranking-category="Książki">Książki</button>
       </div>
       <input id="rankingSearch" class="search" type="search" placeholder="Szukaj tytułu lub twórcy…" aria-label="Szukaj w rankingu">
+      <button class="add-btn" id="openRankingAdd" type="button" style="display:none">+ DODAJ POZYCJĘ</button>
     </div>
     <p class="count" id="rankingTitle">RANKING FILMY</p>
     <div id="rankingContent"></div>
@@ -255,6 +256,20 @@ footer strong span{color:var(--red)}
       <div class="field full"><label for="adminPassword">Hasło</label><input id="adminPassword" type="password" autocomplete="current-password" required></div>
     </div>
     <div class="form-actions"><span class="hint" id="loginMessage">Logowanie jest dostępne tylko dla administratora.</span><button class="submit" type="submit">ZALOGUJ</button></div>
+  </form>
+</div>
+
+<div class="overlay" id="rankingOverlay" role="dialog" aria-modal="true" aria-labelledby="rankingDialogTitle">
+  <form class="dialog" id="rankingForm">
+    <div class="dialog-head"><h2 id="rankingDialogTitle">Dodaj do rankingu</h2><button type="button" class="close" id="closeRankingAdd" aria-label="Zamknij">×</button></div>
+    <div class="form-grid">
+      <div class="field full"><label for="rankingItemTitle">Tytuł</label><input id="rankingItemTitle" maxlength="160" required placeholder="Tytuł filmu, serialu lub książki"></div>
+      <div class="field full"><label for="rankingItemCreator">Autor / reżyser / twórca</label><input id="rankingItemCreator" maxlength="160" placeholder="Twórca pozycji"></div>
+      <div class="field"><label for="rankingItemCategory">Kategoria</label><select id="rankingItemCategory"><option>Filmy</option><option>Seriale</option><option>Książki</option></select></div>
+      <div class="field"><label for="rankingItemRating">Ocena (1–10)</label><input id="rankingItemRating" type="number" min="1" max="10" step="0.1" value="8" required></div>
+      <div class="field full"><label for="rankingItemLink">Link do Filmweb / Lubimy Czytać</label><input id="rankingItemLink" type="url" placeholder="https://…"></div>
+    </div>
+    <div class="form-actions"><span class="hint" id="rankingFormMessage">Pozycja zostanie dodana do rankingu, bez publikowania recenzji.</span><button class="submit" id="saveRankingBtn" type="submit">DODAJ DO RANKINGU</button></div>
   </form>
 </div>
 
@@ -382,6 +397,7 @@ function updateAdminUI(){
   $("openAdd").title = currentUser ? "Dodaj recenzję" : "Logowanie administratora";
   $("openAdd").dataset.mode = currentUser ? "add" : "login";
   $("logoutBtn").style.display = currentUser ? "inline-block" : "none";
+  $("openRankingAdd").style.display = currentUser ? "inline-block" : "none";
 }
 const CACHE_KEY="zk_reviews_v1";
 function readCache(){try{const c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");return Array.isArray(c)?c:null}catch{return null}}
@@ -505,6 +521,44 @@ document.querySelectorAll("nav [data-view]").forEach(a=>a.addEventListener("clic
 document.querySelectorAll("[data-ranking-category]").forEach(b=>b.addEventListener("click",()=>setRankingCategory(b.dataset.rankingCategory)));
 $("rankingSearch").addEventListener("input",renderRankings);
 $("search").addEventListener("input",render);
+
+// Dodawanie pozycji do rankingu (tylko po zalogowaniu administratora).
+$("openRankingAdd").addEventListener("click",()=>{
+  if(!currentUser){openDialog("loginOverlay");return}
+  $("rankingForm").reset();
+  $("rankingItemRating").value="8";
+  $("rankingFormMessage").textContent="Pozycja zostanie dodana do rankingu, bez publikowania recenzji.";
+  $("saveRankingBtn").disabled=false;
+  openDialog("rankingOverlay");
+});
+$("closeRankingAdd").addEventListener("click",()=>closeDialog("rankingOverlay"));
+$("rankingOverlay").addEventListener("click",e=>{if(e.target===$("rankingOverlay"))closeDialog("rankingOverlay")});
+$("rankingForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!currentUser){alert("Zaloguj się jako administrator.");closeDialog("rankingOverlay");openDialog("loginOverlay");return}
+  const title=$("rankingItemTitle").value.trim();
+  const creator=$("rankingItemCreator").value.trim();
+  const category=$("rankingItemCategory").value;
+  const rating=Number($("rankingItemRating").value);
+  const link=$("rankingItemLink").value.trim();
+  if(!title||!Number.isFinite(rating)||rating<1||rating>10){alert("Uzupełnij tytuł i ocenę od 1 do 10.");return}
+  if(link&&!/^https?:\/\//i.test(link)){alert("Link musi zaczynać się od https:// lub http://");return}
+  const button=$("saveRankingBtn");button.disabled=true;button.textContent="ZAPISUJĘ…";
+  $("rankingFormMessage").textContent="Sprawdzam, czy taka pozycja już istnieje…";
+  const duplicate=await supabaseClient.from("rankings").select("id").ilike("title",title).eq("category",category).limit(1);
+  if(duplicate.error){console.error("Błąd sprawdzania duplikatu:",duplicate.error);$("rankingFormMessage").textContent="Nie udało się sprawdzić duplikatów. Spróbuj ponownie.";button.disabled=false;button.textContent="DODAJ DO RANKINGU";return}
+  if(duplicate.data?.length&&!confirm("Pozycja o takim tytule i kategorii już istnieje. Dodać mimo to?")){button.disabled=false;button.textContent="DODAJ DO RANKINGU";$("rankingFormMessage").textContent="Nie dodano pozycji.";return}
+  const payload={title,creator:creator||null,category,rating,link:link||null,review_text:null};
+  const {error}=await supabaseClient.from("rankings").insert(payload);
+  if(error){console.error("Błąd dodawania pozycji do rankingu:",error);$("rankingFormMessage").textContent="Nie udało się dodać pozycji. Sprawdź uprawnienia tabeli rankings w Supabase.";button.disabled=false;button.textContent="DODAJ DO RANKINGU";return}
+  button.textContent="DODANO";
+  $("rankingFormMessage").textContent="Pozycja została dodana.";
+  $("rankingForm").reset();
+  rankingsLoaded=false;rankingsLoading=false;
+  await loadRankings();
+  await loadRankingCount();
+  setTimeout(()=>{closeDialog("rankingOverlay");button.disabled=false;button.textContent="DODAJ DO RANKINGU"},500);
+});
 function openDialog(id){$(id).classList.add("open")}
 function closeDialog(id){$(id).classList.remove("open")}
 const DRAFT_PREFIX="zk_reviews_draft_v1_";
@@ -550,6 +604,7 @@ $("overlay").addEventListener("click",e=>{
 $("loginOverlay").addEventListener("click",e=>{if(e.target===$("loginOverlay"))closeDialog("loginOverlay")});
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&$("loginOverlay").classList.contains("open"))closeDialog("loginOverlay");
+  if(e.key==="Escape"&&$("rankingOverlay").classList.contains("open"))closeDialog("rankingOverlay");
   // Escape nie zamyka formularza recenzji przypadkowo.
 });
 $("reviewText").addEventListener("input",updateWordCount);
