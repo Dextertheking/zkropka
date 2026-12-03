@@ -127,7 +127,7 @@ footer strong span{color:var(--red)}
 .field.full{grid-column:1/-1}
 .field label{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.1em}
 .field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid var(--line);background:white;color:var(--ink);border-radius:3px}
-.field textarea{min-height:145px;resize:vertical;font:16px/1.5 Georgia,serif}.editor-toolbar{display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:var(--soft);border:1px solid var(--line);border-bottom:0}.editor-toolbar button{min-width:34px;height:32px;padding:0 9px;border:1px solid var(--line);background:white;border-radius:3px;cursor:pointer;font-size:13px}.editor-toolbar button:hover{border-color:var(--red);color:var(--red)}.rich-editor{min-height:145px;max-height:360px;overflow:auto;padding:12px;border:1px solid var(--line);background:white;color:var(--ink);border-radius:0 0 3px 3px;font:16px/1.5 Georgia,serif;outline:none}.rich-editor:empty:before{content:attr(data-placeholder);color:#999}.rich-editor p,.rich-editor div{margin:0 0 14px}.rich-editor > :last-child{margin-bottom:0}.rich-editor a{color:#2457a6;text-decoration:underline;text-decoration-color:#2457a6;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}.rich-editor a:hover{color:#173d78;text-decoration-color:#173d78}.rich-editor:focus{border-color:#999}
+.field textarea{min-height:145px;resize:vertical;font:16px/1.5 Georgia,serif}.editor-toolbar{display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:var(--soft);border:1px solid var(--line);border-bottom:0}.editor-toolbar button{min-width:34px;height:32px;padding:0 9px;border:1px solid var(--line);background:white;border-radius:3px;cursor:pointer;font-size:13px}.editor-toolbar button:hover{border-color:var(--red);color:var(--red)}.rich-editor{min-height:145px;max-height:360px;overflow:auto;padding:12px;border:1px solid var(--line);background:white;color:var(--ink);border-radius:0 0 3px 3px;font:16px/1.5 Georgia,serif;outline:none}.rich-editor:empty:before{content:attr(data-placeholder);color:#999}.rich-editor p,.rich-editor div{display:block;margin:0 0 14px;padding:0;line-height:1.5}.rich-editor > :last-child{margin-bottom:0}.rich-editor a{color:#2457a6;text-decoration:underline;text-decoration-color:#2457a6;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}.rich-editor a:hover{color:#173d78;text-decoration-color:#173d78}.rich-editor:focus{border-color:#999}
 .wordline{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
 .wordline .over{color:var(--red);font-weight:800}
 .form-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px}
@@ -219,7 +219,6 @@ footer strong span{color:var(--red)}
         <button class="pill" data-ranking-category="Książki">Książki</button>
       </div>
       <input id="rankingSearch" class="search" type="search" placeholder="Szukaj tytułu lub twórcy…" aria-label="Szukaj w rankingu">
-      <button class="add-btn" id="openRankingAdd" type="button" style="display:none">+ DODAJ POZYCJĘ</button>
     </div>
     <p class="count" id="rankingTitle">RANKING FILMY</p>
     <div id="rankingContent"></div>
@@ -256,20 +255,6 @@ footer strong span{color:var(--red)}
       <div class="field full"><label for="adminPassword">Hasło</label><input id="adminPassword" type="password" autocomplete="current-password" required></div>
     </div>
     <div class="form-actions"><span class="hint" id="loginMessage">Logowanie jest dostępne tylko dla administratora.</span><button class="submit" type="submit">ZALOGUJ</button></div>
-  </form>
-</div>
-
-<div class="overlay" id="rankingOverlay" role="dialog" aria-modal="true" aria-labelledby="rankingDialogTitle">
-  <form class="dialog" id="rankingForm">
-    <div class="dialog-head"><h2 id="rankingDialogTitle">Dodaj do rankingu</h2><button type="button" class="close" id="closeRankingAdd" aria-label="Zamknij">×</button></div>
-    <div class="form-grid">
-      <div class="field full"><label for="rankingItemTitle">Tytuł</label><input id="rankingItemTitle" maxlength="160" required placeholder="Tytuł filmu, serialu lub książki"></div>
-      <div class="field full"><label for="rankingItemCreator">Autor / reżyser / twórca</label><input id="rankingItemCreator" maxlength="160" placeholder="Twórca pozycji"></div>
-      <div class="field"><label for="rankingItemCategory">Kategoria</label><select id="rankingItemCategory"><option>Filmy</option><option>Seriale</option><option>Książki</option></select></div>
-      <div class="field"><label for="rankingItemRating">Ocena (1–10)</label><input id="rankingItemRating" type="number" min="1" max="10" step="0.1" value="8" required></div>
-      <div class="field full"><label for="rankingItemLink">Link do Filmweb / Lubimy Czytać</label><input id="rankingItemLink" type="url" placeholder="https://…"></div>
-    </div>
-    <div class="form-actions"><span class="hint" id="rankingFormMessage">Pozycja zostanie dodana do rankingu, bez publikowania recenzji.</span><button class="submit" id="saveRankingBtn" type="submit">DODAJ DO RANKINGU</button></div>
   </form>
 </div>
 
@@ -397,7 +382,6 @@ function updateAdminUI(){
   $("openAdd").title = currentUser ? "Dodaj recenzję" : "Logowanie administratora";
   $("openAdd").dataset.mode = currentUser ? "add" : "login";
   $("logoutBtn").style.display = currentUser ? "inline-block" : "none";
-  $("openRankingAdd").style.display = currentUser ? "inline-block" : "none";
 }
 const CACHE_KEY="zk_reviews_v1";
 function readCache(){try{const c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");return Array.isArray(c)?c:null}catch{return null}}
@@ -521,44 +505,6 @@ document.querySelectorAll("nav [data-view]").forEach(a=>a.addEventListener("clic
 document.querySelectorAll("[data-ranking-category]").forEach(b=>b.addEventListener("click",()=>setRankingCategory(b.dataset.rankingCategory)));
 $("rankingSearch").addEventListener("input",renderRankings);
 $("search").addEventListener("input",render);
-
-// Dodawanie pozycji do rankingu (tylko po zalogowaniu administratora).
-$("openRankingAdd").addEventListener("click",()=>{
-  if(!currentUser){openDialog("loginOverlay");return}
-  $("rankingForm").reset();
-  $("rankingItemRating").value="8";
-  $("rankingFormMessage").textContent="Pozycja zostanie dodana do rankingu, bez publikowania recenzji.";
-  $("saveRankingBtn").disabled=false;
-  openDialog("rankingOverlay");
-});
-$("closeRankingAdd").addEventListener("click",()=>closeDialog("rankingOverlay"));
-$("rankingOverlay").addEventListener("click",e=>{if(e.target===$("rankingOverlay"))closeDialog("rankingOverlay")});
-$("rankingForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  if(!currentUser){alert("Zaloguj się jako administrator.");closeDialog("rankingOverlay");openDialog("loginOverlay");return}
-  const title=$("rankingItemTitle").value.trim();
-  const creator=$("rankingItemCreator").value.trim();
-  const category=$("rankingItemCategory").value;
-  const rating=Number($("rankingItemRating").value);
-  const link=$("rankingItemLink").value.trim();
-  if(!title||!Number.isFinite(rating)||rating<1||rating>10){alert("Uzupełnij tytuł i ocenę od 1 do 10.");return}
-  if(link&&!/^https?:\/\//i.test(link)){alert("Link musi zaczynać się od https:// lub http://");return}
-  const button=$("saveRankingBtn");button.disabled=true;button.textContent="ZAPISUJĘ…";
-  $("rankingFormMessage").textContent="Sprawdzam, czy taka pozycja już istnieje…";
-  const duplicate=await supabaseClient.from("rankings").select("id").ilike("title",title).eq("category",category).limit(1);
-  if(duplicate.error){console.error("Błąd sprawdzania duplikatu:",duplicate.error);$("rankingFormMessage").textContent="Nie udało się sprawdzić duplikatów. Spróbuj ponownie.";button.disabled=false;button.textContent="DODAJ DO RANKINGU";return}
-  if(duplicate.data?.length&&!confirm("Pozycja o takim tytule i kategorii już istnieje. Dodać mimo to?")){button.disabled=false;button.textContent="DODAJ DO RANKINGU";$("rankingFormMessage").textContent="Nie dodano pozycji.";return}
-  const payload={title,creator:creator||null,category,rating,link:link||null,review_text:null};
-  const {error}=await supabaseClient.from("rankings").insert(payload);
-  if(error){console.error("Błąd dodawania pozycji do rankingu:",error);$("rankingFormMessage").textContent="Nie udało się dodać pozycji. Sprawdź uprawnienia tabeli rankings w Supabase.";button.disabled=false;button.textContent="DODAJ DO RANKINGU";return}
-  button.textContent="DODANO";
-  $("rankingFormMessage").textContent="Pozycja została dodana.";
-  $("rankingForm").reset();
-  rankingsLoaded=false;rankingsLoading=false;
-  await loadRankings();
-  await loadRankingCount();
-  setTimeout(()=>{closeDialog("rankingOverlay");button.disabled=false;button.textContent="DODAJ DO RANKINGU"},500);
-});
 function openDialog(id){$(id).classList.add("open")}
 function closeDialog(id){$(id).classList.remove("open")}
 const DRAFT_PREFIX="zk_reviews_draft_v1_";
@@ -604,8 +550,58 @@ $("overlay").addEventListener("click",e=>{
 $("loginOverlay").addEventListener("click",e=>{if(e.target===$("loginOverlay"))closeDialog("loginOverlay")});
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&$("loginOverlay").classList.contains("open"))closeDialog("loginOverlay");
-  if(e.key==="Escape"&&$("rankingOverlay").classList.contains("open"))closeDialog("rankingOverlay");
   // Escape nie zamyka formularza recenzji przypadkowo.
+});
+// Ujednolicamy Enter w edytorze: Enter = nowy akapit <p>, Shift+Enter = miękka linia <br>.
+const reviewEditor=$("reviewText");
+function editorBlock(node){
+ let el=node&&node.nodeType===Node.ELEMENT_NODE?node:node?.parentElement;
+ while(el&&el!==reviewEditor){if(el.tagName==="P"||el.tagName==="DIV")return el;el=el.parentElement}
+ return null;
+}
+function placeCaret(node,atStart=false){
+ const range=document.createRange();range.selectNodeContents(node);range.collapse(atStart);
+ const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+}
+reviewEditor.addEventListener("keydown",e=>{
+ if(e.key!=="Enter")return;
+ const sel=window.getSelection();if(!sel||!sel.rangeCount)return;
+ const range=sel.getRangeAt(0);if(!reviewEditor.contains(range.startContainer))return;
+ e.preventDefault();
+ if(e.shiftKey){
+  range.deleteContents();const br=document.createElement("br");range.insertNode(br);
+  const after=document.createTextNode(" ");br.after(after);range.setStart(after,1);range.collapse(true);sel.removeAllRanges();sel.addRange(range);
+  updateWordCount();saveReviewDraft();return;
+ }
+ let block=editorBlock(range.startContainer);
+ if(!block){
+  block=document.createElement("p");
+  while(reviewEditor.firstChild)block.appendChild(reviewEditor.firstChild);
+  reviewEditor.appendChild(block);
+  placeCaret(block);return;
+ }
+ range.deleteContents();range.collapse(true);
+ const caret=range.cloneRange();
+ const beforeRange=document.createRange();beforeRange.selectNodeContents(block);
+ beforeRange.setEnd(caret.startContainer,caret.startOffset);
+ const before=beforeRange.extractContents();
+ const after=document.createElement("p");
+ while(block.firstChild)after.appendChild(block.firstChild);
+ const prior=document.createElement("p");prior.appendChild(before);
+ if(!prior.textContent.trim()&&!prior.querySelector("img,br"))prior.appendChild(document.createElement("br"));
+ if(!after.textContent.trim()&&!after.querySelector("img,br"))after.appendChild(document.createElement("br"));
+ block.replaceWith(prior,after);
+ placeCaret(after,true);
+ updateWordCount();saveReviewDraft();
+});
+// Wklejanie jako zwykły tekst, z Enterami zamienionymi na jednolite akapity.
+reviewEditor.addEventListener("paste",e=>{
+ e.preventDefault();const text=(e.clipboardData||window.clipboardData).getData("text/plain");
+ const lines=text.replace(/\r\n?/g,"\n").split("\n");
+ const fragment=document.createDocumentFragment();
+ lines.forEach((line,i)=>{if(i){fragment.appendChild(document.createElement("br"));}if(line)fragment.appendChild(document.createTextNode(line));});
+ const sel=window.getSelection();if(sel&&sel.rangeCount){const r=sel.getRangeAt(0);r.deleteContents();r.insertNode(fragment);r.collapse(false);sel.removeAllRanges();sel.addRange(r);}
+ updateWordCount();saveReviewDraft();
 });
 $("reviewText").addEventListener("input",updateWordCount);
 $("reviewForm").addEventListener("input",saveReviewDraft);
