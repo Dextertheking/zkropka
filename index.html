@@ -62,6 +62,16 @@ h1{font:700 clamp(42px,7vw,78px)/.98 "Courier New",Courier,monospace;letter-spac
 .tagline{font-size:14px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin:28px 0 0}
 .tagline b{color:var(--red)}
 .intro{max-width:700px;color:#514c46;font:18px/1.55 Georgia,serif;margin:0}
+/* Zdanie na dziś */
+.daily-quote{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);max-width:700px}
+.daily-quote-label{margin:0 0 10px;color:var(--red);font:800 10px/1.3 Arial,Helvetica,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.daily-quote-text{margin:0;color:#24211d;font:italic 20px/1.42 Georgia,serif;letter-spacing:-.015em}
+.daily-quote-credit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;color:var(--muted);font:700 10px/1.4 Arial,Helvetica,sans-serif;letter-spacing:.09em;text-transform:uppercase}
+.daily-quote-credit .quote-work{font-weight:500;letter-spacing:.04em;text-transform:none}
+.daily-quote-credit a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
+.daily-quote-credit a:hover{color:var(--red);border-color:var(--red)}
+@media(max-width:720px){.daily-quote{margin-top:18px;padding-top:14px}.daily-quote-text{font-size:18px;line-height:1.45}.daily-quote-label{font-size:9px}}
+
 .toolbar{display:flex;justify-content:flex-start;align-items:center;gap:10px 16px;padding:20px 0 22px;flex-wrap:wrap}
 .filters,.sorts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .pill{border:1px solid var(--line);background:transparent;padding:9px 12px;border-radius:99px;font-size:11px;font-weight:800;cursor:pointer;color:var(--ink)}
@@ -176,6 +186,11 @@ footer strong span{color:var(--red)}
   <section class="hero">
     <div class="hero-copy">
       <p class="intro">Krótkie recenzje filmów, seriali i książek. Bez spoilerów, bez lania wody.</p>
+      <section class="daily-quote" aria-label="Zdanie na dziś">
+        <p class="daily-quote-label">Zdanie na dziś</p>
+        <blockquote class="daily-quote-text" id="dailyQuoteText"></blockquote>
+        <p class="daily-quote-credit"><span id="dailyQuoteAuthor"></span><span aria-hidden="true">·</span><span class="quote-work" id="dailyQuoteWork"></span><a id="dailyQuoteSource" href="#" target="_blank" rel="noopener noreferrer" aria-label="Sprawdź źródło cytatu">źródło</a></p>
+      </section>
     </div>
     <aside class="hero-stats" aria-label="Statystyki strony">
       <div class="hero-stat"><strong id="statRankings">—</strong><span>pozycji w rankingu</span></div>
@@ -604,6 +619,49 @@ $("reviewForm").addEventListener("submit",async e=>{
  $("dialogTitle").textContent="Nowa recenzja";button.textContent="OPUBLIKUJ";
  closeDialog("overlay");setCategory("Wszystkie");$("search").value="";await loadReviews();
 });
+
+// Stałe przypisanie cytatu do daty: wszyscy widzą ten sam cytat danego dnia.
+const dailyQuotes = [
+  {text:"To be, or not to be: that is the question.",author:"William Shakespeare",work:"Hamlet",source:"https://www.folger.edu/explore/shakespeares-works/hamlet/read/3/1/"},
+  {text:"The truth is rarely pure and never simple.",author:"Oscar Wilde",work:"The Importance of Being Earnest",source:"https://www.gutenberg.org/ebooks/844"},
+  {text:"I declare after all there is no enjoyment like reading!",author:"Jane Austen",work:"Pride and Prejudice",source:"https://www.gutenberg.org/ebooks/1342"},
+  {text:"I have measured out my life with coffee spoons.",author:"T. S. Eliot",work:"The Love Song of J. Alfred Prufrock",source:"https://www.poetryfoundation.org/poems/44212/the-love-song-of-j-alfred-prufrock"},
+  {text:"All that we see or seem is but a dream within a dream.",author:"Edgar Allan Poe",work:"A Dream Within a Dream",source:"https://www.poetryfoundation.org/poems/48630/a-dream-within-a-dream"},
+  {text:"Do I contradict myself? Very well then I contradict myself.",author:"Walt Whitman",work:"Song of Myself",source:"https://www.gutenberg.org/ebooks/1322"},
+  {text:"It's no use going back to yesterday, because I was a different person then.",author:"Lewis Carroll",work:"Through the Looking-Glass",source:"https://www.gutenberg.org/ebooks/12"},
+  {text:"I'm not superstitious, but I am a little stitious.",author:"Michael Scott",work:"The Office · S4E1, Fun Run",source:"https://www.imdb.com/title/tt0386676/quotes/"},
+  {text:"I... declare... BANKRUPTCY!",author:"Michael Scott",work:"The Office",source:"https://www.imdb.com/title/tt0386676/quotes/"},
+  {text:"Would I rather be feared or loved? Both.",author:"Michael Scott",work:"The Office · S2E6, The Fight",source:"https://www.tv-quotes.com/shows/the-office-us/character_5374.html"},
+  {text:"I'm always thinking one step ahead, like a carpenter that makes stairs.",author:"Andy Bernard",work:"The Office",source:"https://www.imdb.com/title/tt0386676/quotes/"},
+  {text:"Cunnilingus and psychiatry brought us to this.",author:"Tony Soprano",work:"The Sopranos · S1E13",source:"https://joedef.github.io/sopranos-wiki/data/quotes/"},
+  {text:"It's all a big nothing.",author:"Livia Soprano",work:"The Sopranos · S2",source:"https://joedef.github.io/sopranos-wiki/data/quotes/"},
+  {text:"Those who want respect, give respect.",author:"Tony Soprano",work:"The Sopranos",source:"https://joedef.github.io/sopranos-wiki/data/quotes/"},
+  {text:"I'm gonna make him an offer he can't refuse.",author:"Don Vito Corleone",work:"The Godfather",source:"https://www.imdb.com/title/tt0068646/quotes/"},
+  {text:"Here's looking at you, kid.",author:"Rick Blaine",work:"Casablanca",source:"https://www.imdb.com/title/tt0034583/quotes/"},
+  {text:"Why so serious?",author:"The Joker",work:"The Dark Knight",source:"https://www.imdb.com/title/tt0468569/quotes/"},
+  {text:"I don't know where I'm going from here, but I promise it won't be boring.",author:"David Bowie",work:"Madison Square Garden · 1997",source:"https://www.radiox.co.uk/artists/david-bowie/david-bowie-in-his-own-words-his-best-quotes/"},
+  {text:"I'll tell you what freedom is to me: no fear.",author:"Nina Simone",work:"Interview · 1992",source:"https://www.ez-blitz.com/blog/2020/4/20/w31fzxez3vel6bw5yegxu76rmjg5mi"},
+  {text:"There is a crack in everything.",author:"Leonard Cohen",work:"Anthem",source:"https://www.youtube.com/watch?v=c8-BT6y_wYg"},
+  {text:"You come at the king, you best not miss.",author:"Omar Little",work:"The Wire",source:"https://en.wikiquote.org/wiki/The_Wire"}
+];
+function getWarsawDateKey(){
+  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Warsaw",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  return parts.filter(p=>p.type==="year"||p.type==="month"||p.type==="day").map(p=>p.value).join("");
+}
+let shownQuoteDate="";
+function showDailyQuote(){
+  const dateKey=getWarsawDateKey();
+  shownQuoteDate=dateKey;
+  const dayNumber=Math.floor(Date.UTC(Number(dateKey.slice(0,4)),Number(dateKey.slice(4,6))-1,Number(dateKey.slice(6,8)))/86400000);
+  const quote=dailyQuotes[((dayNumber%dailyQuotes.length)+dailyQuotes.length)%dailyQuotes.length];
+  document.getElementById("dailyQuoteText").textContent='“'+quote.text+'”';
+  document.getElementById("dailyQuoteAuthor").textContent=quote.author;
+  document.getElementById("dailyQuoteWork").textContent=quote.work;
+  const source=document.getElementById("dailyQuoteSource");source.href=quote.source;
+}
+showDailyQuote();
+setInterval(()=>{if(getWarsawDateKey()!==shownQuoteDate)showDailyQuote()},60000);
+
 $("year").textContent=new Date().getFullYear();
 if(configured){
   // Pobierz recenzje od razu. Nie uzależniaj ich od odczytu sesji administratora.
