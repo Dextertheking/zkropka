@@ -23,10 +23,10 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helveti
 button,input,select,textarea{font:inherit}
 button,a{ -webkit-tap-highlight-color:transparent}
 a{color:inherit}
-.wrap{width:min(1120px,calc(100% - 48px));margin:auto}
+.wrap{width:min(1320px,calc(100% - 56px));margin:auto}
 header{border-bottom:1px solid var(--line)}
 .top{min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:14px 0}
-.logo{font-family:"Courier New",Courier,monospace;font-weight:900;font-size:30px;letter-spacing:-2px;text-decoration:none;white-space:nowrap}.header-tagline{margin-right:auto;padding-left:24px;border-left:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}.header-tagline b{color:var(--red)}
+.logo{font-family:"Courier New",Courier,monospace;font-weight:900;font-size:30px;letter-spacing:-2px;text-decoration:none;white-space:nowrap}.header-tagline{margin-right:auto;padding-left:24px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:5px;font-size:15px;line-height:1.35;font-weight:700;letter-spacing:.035em;text-transform:uppercase;color:var(--ink)}.header-tagline .tagline-first{color:#77746c;font-size:14px;font-weight:700}.header-tagline b{color:var(--red)}
 .logo span{color:var(--red)}
 nav{display:flex;gap:25px;align-items:center}
 nav a{font-size:13px;font-weight:700;text-decoration:none;letter-spacing:.04em}
@@ -56,19 +56,20 @@ nav a.active{color:var(--red)}
 .ranking-table{font-size:12px}
 .ranking-table th{font-size:9px}
 }
-.hero{padding:22px 0 24px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,700px) minmax(170px,1fr);gap:44px;align-items:center}.hero-copy{max-width:700px;align-self:center}.hero .intro{max-width:700px!important;text-align:left;line-height:1.5}
+.hero{padding:42px 0 48px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:48px;align-items:stretch}.hero-copy{max-width:100%;align-self:center}.hero .intro{display:none}
 .kicker{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin:0 0 20px}
 h1{font:700 clamp(42px,7vw,78px)/.98 "Courier New",Courier,monospace;letter-spacing:-.075em;max-width:850px;margin:0}
 .tagline{font-size:14px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin:28px 0 0}
 .tagline b{color:var(--red)}
 .intro{max-width:700px;color:#514c46;font:18px/1.55 Georgia,serif;margin:0}
 /* Cytat dnia */
-.daily-quote{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);max-width:700px}
-.daily-quote-label{margin:0 0 10px;color:var(--red);font:800 10px/1.3 Arial,Helvetica,sans-serif;letter-spacing:.16em;text-transform:uppercase}
-.daily-quote-text{margin:0;color:#24211d;font:italic 20px/1.42 Georgia,serif;letter-spacing:-.015em}
-.daily-quote-credit{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0;color:var(--muted);font:700 10px/1.45 Arial,Helvetica,sans-serif;letter-spacing:.09em;text-transform:uppercase}
-.daily-quote-credit .quote-work{font-weight:600;letter-spacing:.08em;text-transform:uppercase}
-@media(max-width:720px){.daily-quote{margin-top:18px;padding-top:14px}.daily-quote-text{font-size:18px;line-height:1.45}.daily-quote-label{font-size:9px}}
+.daily-quote{margin:0;padding:0;border:0;max-width:100%}
+.daily-quote-label{margin:0 0 20px;color:var(--red);font:800 15px/1.3 Arial,Helvetica,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.daily-quote-text{margin:0;color:#24211d;font:italic clamp(30px,3.35vw,46px)/1.24 Georgia,serif;letter-spacing:-.025em;max-width:1000px}
+.daily-quote-credit{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 0;color:var(--muted);font:600 16px/1.4 Arial,Helvetica,sans-serif;letter-spacing:0;text-transform:none}
+.daily-quote-credit #dailyQuoteAuthor{font-weight:800;color:#24211d;letter-spacing:.045em;text-transform:uppercase}
+.daily-quote-credit .quote-work{font-weight:500;letter-spacing:0;text-transform:none}
+@media(max-width:720px){.daily-quote{margin:0}.daily-quote-text{font-size:clamp(25px,7vw,34px);line-height:1.3}.daily-quote-label{font-size:12px;margin-bottom:14px}.daily-quote-credit{font-size:12px;margin-top:16px}}
 
 .toolbar{display:flex;justify-content:flex-start;align-items:center;gap:10px 16px;padding:20px 0 22px;flex-wrap:wrap}
 .filters,.sorts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -79,7 +80,7 @@ h1{font:700 clamp(42px,7vw,78px)/.98 "Courier New",Courier,monospace;letter-spac
 .add-btn{background:var(--red);color:white;border:0;border-radius:4px;padding:12px 16px;font-size:12px;font-weight:800;cursor:pointer}
 .add-btn:hover{background:#bd211d}
 .count{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:0}
-.hero-stats{justify-self:end;display:grid;gap:21px;min-width:150px;padding-left:22px;border-left:1px solid var(--line)}.hero-stat strong{display:block;font:900 27px/1 "Courier New",monospace;letter-spacing:-.06em}.hero-stat span{display:block;margin-top:8px;color:var(--muted);font-size:10px;line-height:1.4;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px}
+.hero-stats{justify-self:stretch;display:grid;align-content:center;gap:30px;min-width:0;padding-left:40px;border-left:1px solid var(--line)}.hero-stat strong{display:block;font:900 44px/1 "Courier New",monospace;letter-spacing:-.06em}.hero-stat span{display:block;margin-top:12px;color:#77746c;font-size:16px;line-height:1.45;font-weight:700;letter-spacing:.035em;text-transform:uppercase}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px}
 .review-title-row{display:grid;grid-template-columns:minmax(0,1fr) 104px;align-items:start;column-gap:30px;margin-bottom:0}
 .review-title-row h2{margin:0;min-width:0}
 .review-title-row .rating{justify-self:end;min-width:104px;text-align:right;font-size:17px;white-space:nowrap;padding-left:14px}
@@ -135,7 +136,7 @@ footer strong span{color:var(--red)}
 .submit{background:var(--ink);color:white;border:0;padding:13px 18px;font-weight:800;cursor:pointer;border-radius:3px}
 .submit:disabled{opacity:.35;cursor:not-allowed}
 .delete{border:0;background:none;color:var(--red);font-size:11px;font-weight:800;cursor:pointer}#loginMessage{max-width:260px}
-@media(max-width:720px){.hero{grid-template-columns:1fr;gap:18px;padding:22px 0}.hero-stats{justify-self:stretch;display:flex;gap:28px;padding:14px 0 0;border-left:0;border-top:1px solid var(--line)}.hero-stat strong{font-size:22px}.wrap{width:min(100% - 32px,560px)}.top{min-height:0;padding:18px 0;align-items:flex-start;flex-wrap:wrap}.header-tagline{padding-left:14px;font-size:9px}nav{gap:17px;flex-wrap:wrap;justify-content:flex-start;width:100%}.hero{padding:22px 0;grid-template-columns:1fr;gap:18px}.grid{grid-template-columns:1fr}.review-cover{width:88px;flex-basis:88px;max-height:132px}.review-layout{gap:14px}.toolbar{padding-top:18px}.controls{width:100%;margin-left:0}.sorts{width:100%}.search{flex:1;min-width:0}.review h2{font-size:27px}footer{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.dialog{padding:22px}}
+@media(max-width:720px){.hero{grid-template-columns:1fr;gap:22px;padding:26px 0 30px}.hero-stats{justify-self:stretch;display:flex;gap:28px;padding:18px 0 0;border-left:0;border-top:1px solid var(--line)}.hero-stat strong{font-size:27px}.hero-stat span{font-size:10px;margin-top:7px}.wrap{width:min(100% - 32px,560px)}.top{min-height:0;padding:18px 0;align-items:center;flex-wrap:wrap;gap:16px}.header-tagline{padding-left:14px;font-size:10px;gap:3px;flex:1;min-width:180px}.header-tagline .tagline-first{font-size:9px}nav{gap:17px;flex-wrap:wrap;justify-content:flex-start;width:100%}.hero{padding:22px 0;grid-template-columns:1fr;gap:18px}.grid{grid-template-columns:1fr}.review-cover{width:88px;flex-basis:88px;max-height:132px}.review-layout{gap:14px}.toolbar{padding-top:18px}.controls{width:100%;margin-left:0}.sorts{width:100%}.search{flex:1;min-width:0}.review h2{font-size:27px}footer{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.dialog{padding:22px}}
 [data-netlify-badge],#netlify-badge,.netlify-badge,iframe[src*="netlify.com/badge"]{display:none!important;pointer-events:none!important}
 
 /* Ranking: układ kart na telefonach zamiast szerokiej, przewijanej tabeli. */
@@ -172,7 +173,7 @@ footer strong span{color:var(--red)}
 <body>
 <header>
   <div class="wrap top">
-    <a class="logo" href="#" aria-label="Z KROPKĄ, strona główna">Z KROPKĄ<span>.</span></a><div class="header-tagline">Poniżej <b>100 słów.</b> Ani jednego więcej.</div>
+    <a class="logo" href="#" aria-label="Z KROPKĄ, strona główna">Z KROPKĄ<span>.</span></a><div class="header-tagline"><span class="tagline-first">Recenzje filmów, książek, seriali.</span><span>Poniżej <b>100 słów.</b> Ani jednego więcej.</span></div>
     <nav aria-label="Główna nawigacja">
       <a href="#recenzje" data-view="reviews" class="active">RECENZJE</a>
       <a href="#rankingi" data-view="ranking">RANKING</a>
@@ -183,7 +184,6 @@ footer strong span{color:var(--red)}
 <main class="wrap">
   <section class="hero">
     <div class="hero-copy">
-      <p class="intro">Krótkie recenzje filmów, seriali i książek. Bez spoilerów, bez lania wody.</p>
       <section class="daily-quote" aria-label="Cytat dnia">
         <p class="daily-quote-label">Cytat dnia</p>
         <blockquote class="daily-quote-text" id="dailyQuoteText"></blockquote>
@@ -1156,7 +1156,7 @@ function showDailyQuote(){
   shownQuoteDate=dateKey;
   const dayNumber=Math.floor(Date.UTC(Number(dateKey.slice(0,4)),Number(dateKey.slice(4,6))-1,Number(dateKey.slice(6,8)))/86400000);
   const quote=dailyQuotes[((dayNumber%dailyQuotes.length)+dailyQuotes.length)%dailyQuotes.length];
-  document.getElementById("dailyQuoteText").textContent='“'+quote.text+'”';
+  document.getElementById("dailyQuoteText").textContent='„'+quote.text+'”';
   document.getElementById("dailyQuoteAuthor").textContent=quote.author;
   document.getElementById("dailyQuoteWork").textContent=quote.work;
 }
