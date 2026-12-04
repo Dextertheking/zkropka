@@ -26,10 +26,10 @@ a{color:inherit}
 .wrap{width:min(1320px,calc(100% - 56px));margin:auto}
 header{border-bottom:1px solid var(--line)}
 .top{min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:14px 0}
-.logo{font-family:"Courier New",Courier,monospace;font-weight:900;font-size:30px;letter-spacing:-2px;text-decoration:none;white-space:nowrap}.header-tagline{margin-right:auto;padding-left:24px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:5px;font-size:15px;line-height:1.35;font-weight:700;letter-spacing:.035em;text-transform:uppercase;color:var(--ink)}.header-tagline .tagline-first{color:#77746c;font-size:14px;font-weight:700}.header-tagline b{color:var(--red)}
+.logo{font-family:"Courier New",Courier,monospace;font-weight:900;font-size:36px;letter-spacing:-2.2px;text-decoration:none;white-space:nowrap}.header-tagline{margin-right:auto;padding-left:24px;border-left:1px solid var(--line);display:block;white-space:nowrap;font-size:14px;line-height:1.35;font-weight:700;letter-spacing:.025em;text-transform:uppercase;color:var(--ink)}.header-tagline .tagline-first{color:#77746c;font-size:14px;font-weight:700}.header-tagline b{color:var(--red)}
 .logo span{color:var(--red)}
-nav{display:flex;gap:25px;align-items:center}
-nav a{font-size:13px;font-weight:700;text-decoration:none;letter-spacing:.04em}
+nav{display:flex;gap:30px;align-items:center;flex-shrink:0}
+nav a{font-size:16px;font-weight:700;text-decoration:none;letter-spacing:.035em}
 nav a:hover,.text-link:hover{color:var(--red)}
 nav a.active{color:var(--red)}
 #rankingContent{width:100%;min-width:0}
@@ -136,7 +136,7 @@ footer strong span{color:var(--red)}
 .submit{background:var(--ink);color:white;border:0;padding:13px 18px;font-weight:800;cursor:pointer;border-radius:3px}
 .submit:disabled{opacity:.35;cursor:not-allowed}
 .delete{border:0;background:none;color:var(--red);font-size:11px;font-weight:800;cursor:pointer}#loginMessage{max-width:260px}
-@media(max-width:720px){.hero{grid-template-columns:1fr;gap:22px;padding:26px 0 30px}.hero-stats{justify-self:stretch;display:flex;gap:28px;padding:18px 0 0;border-left:0;border-top:1px solid var(--line)}.hero-stat strong{font-size:27px}.hero-stat span{font-size:10px;margin-top:7px}.wrap{width:min(100% - 32px,560px)}.top{min-height:0;padding:18px 0;align-items:center;flex-wrap:wrap;gap:16px}.header-tagline{padding-left:14px;font-size:10px;gap:3px;flex:1;min-width:180px}.header-tagline .tagline-first{font-size:9px}nav{gap:17px;flex-wrap:wrap;justify-content:flex-start;width:100%}.hero{padding:22px 0;grid-template-columns:1fr;gap:18px}.grid{grid-template-columns:1fr}.review-cover{width:88px;flex-basis:88px;max-height:132px}.review-layout{gap:14px}.toolbar{padding-top:18px}.controls{width:100%;margin-left:0}.sorts{width:100%}.search{flex:1;min-width:0}.review h2{font-size:27px}footer{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.dialog{padding:22px}}
+@media(max-width:720px){.hero{grid-template-columns:1fr;gap:22px;padding:26px 0 30px}.hero-stats{justify-self:stretch;display:flex;gap:28px;padding:18px 0 0;border-left:0;border-top:1px solid var(--line)}.hero-stat strong{font-size:27px}.hero-stat span{font-size:10px;margin-top:7px}.wrap{width:min(100% - 32px,560px)}.top{min-height:0;padding:18px 0;align-items:center;flex-wrap:wrap;gap:16px}.logo{font-size:30px}nav a{font-size:13px}.header-tagline{padding-left:14px;font-size:9px;white-space:normal;line-height:1.45;flex:1;min-width:180px}.header-tagline .tagline-first{font-size:9px}nav{gap:17px;flex-wrap:wrap;justify-content:flex-start;width:100%}.hero{padding:22px 0;grid-template-columns:1fr;gap:18px}.grid{grid-template-columns:1fr}.review-cover{width:88px;flex-basis:88px;max-height:132px}.review-layout{gap:14px}.toolbar{padding-top:18px}.controls{width:100%;margin-left:0}.sorts{width:100%}.search{flex:1;min-width:0}.review h2{font-size:27px}footer{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.dialog{padding:22px}}
 [data-netlify-badge],#netlify-badge,.netlify-badge,iframe[src*="netlify.com/badge"]{display:none!important;pointer-events:none!important}
 
 /* Ranking: układ kart na telefonach zamiast szerokiej, przewijanej tabeli. */
@@ -173,7 +173,7 @@ footer strong span{color:var(--red)}
 <body>
 <header>
   <div class="wrap top">
-    <a class="logo" href="#" aria-label="Z KROPKĄ, strona główna">Z KROPKĄ<span>.</span></a><div class="header-tagline"><span class="tagline-first">Recenzje filmów, książek, seriali.</span><span>Poniżej <b>100 słów.</b> Ani jednego więcej.</span></div>
+    <a class="logo" href="#" aria-label="Z KROPKĄ, strona główna">Z KROPKĄ<span>.</span></a><div class="header-tagline"><span class="tagline-first">Recenzje filmów, książek, seriali.</span> <span>Poniżej <b>100 słów.</b> Ani jednego więcej.</span></div>
     <nav aria-label="Główna nawigacja">
       <a href="#recenzje" data-view="reviews" class="active">RECENZJE</a>
       <a href="#rankingi" data-view="ranking">RANKING</a>
